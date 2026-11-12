@@ -1,7 +1,37 @@
 {
   "content": [
     {
-      "id": "minecraft:netherite_block"
+      "id": "minecraft:diamond_sword"
+    },
+    {
+      "id": "minecraft:diamond_pickaxe"
+    },
+    {
+      "id": "minecraft:diamond_axe"
+    },
+    {
+      "id": "minecraft:diamond_shovel"
+    },
+    {
+      "id": "minecraft:diamond_hoe"
+    },
+    {
+      "id": "minecraft:bow"
+    },
+    {
+      "id": "minecraft:crossbow"
+    },
+    {
+      "id": "minecraft:arrow"
+    },
+    {
+      "id": "minecraft:shield"
+    },
+    {
+      "id": "minecraft:trident"
+    },
+    {
+      "id": "minecraft:fishing_rod"
     }
   ],
   "sectionToggle": {

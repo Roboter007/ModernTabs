@@ -25,6 +25,7 @@ import java.util.*;
 import static de.Roboter007.moderntabs.util.CodecUtil.nullable;
 
 // ToDo: improve tab content & section logic (targeted version: v1.8.1)
+//  improve section toggle sprites (targeted version: v1.8.1)
 //  add support for fully customizing the content of the tabs (targeted version: v1.9.0)
 //  creative mode tab editor (targeted version: v2.0.0)
 //  update to newer versions than 1.21.1 (targeted version: after v2.0.0)
