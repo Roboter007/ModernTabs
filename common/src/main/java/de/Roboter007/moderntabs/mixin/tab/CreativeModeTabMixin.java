@@ -20,10 +20,6 @@ import java.util.Set;
 public class CreativeModeTabMixin implements CreativeModeTabExtension {
 
     @Shadow
-    private Collection<ItemStack> displayItems;
-    @Shadow
-    private Set<ItemStack> displayItemsSearchTab;
-    @Shadow
     @Mutable
     ResourceLocation backgroundTexture;
 
@@ -45,15 +41,6 @@ public class CreativeModeTabMixin implements CreativeModeTabExtension {
     public ResourceLocation moderntabs$scroller = null;
     @Unique
     public TabContent moderntabs$tabContent = null;
-
-
-    @Override
-    public void modernTabs$addItem(ItemStack stack, boolean searchable) {
-        this.displayItems.add(stack);
-        if(searchable) {
-            this.displayItemsSearchTab.add(stack);
-        }
-    }
 
     @Override
     public void moderntabs$setSectionsEnabled(boolean sectionsEnabled) {

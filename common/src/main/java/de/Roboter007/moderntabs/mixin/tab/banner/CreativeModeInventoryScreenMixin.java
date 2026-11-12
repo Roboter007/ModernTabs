@@ -5,7 +5,7 @@ import de.Roboter007.moderntabs.ModernTabs;
 import de.Roboter007.moderntabs.tab.extensions.CreativeModeTabExtension;
 import de.Roboter007.moderntabs.tab.section.Section;
 import de.Roboter007.moderntabs.tab.section.renderer.SectionRenderer;
-import de.Roboter007.moderntabs.tab.section.Sections;
+import de.Roboter007.moderntabs.util.SectionUtil;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -41,7 +41,7 @@ public abstract class CreativeModeInventoryScreenMixin {
         if (button == 0 && tabExtension.moderntabs$hasCustomSections()) {
             final AbstractContainerScreenAccessor accessor = (AbstractContainerScreenAccessor) this;
             final Section section = SectionRenderer.findSectionAt(selectedTab, accessor.getLeftPos() + 8, accessor.getTopPos() + 17, mouseX, mouseY);
-            if (section != null && SectionRenderer.canToggle(selectedTab, section) && Sections.toggleCollapsedState(section)) {
+            if (section != null && SectionRenderer.canToggle(selectedTab, section) && SectionUtil.toggleCollapsedState(section)) {
                 Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
                 this.refreshCurrentTabContents(selectedTab.getDisplayItems());
             }
@@ -61,13 +61,11 @@ public abstract class CreativeModeInventoryScreenMixin {
         CreativeModeTabExtension tabExtension = (CreativeModeTabExtension) selectedTab;
         if(tabExtension.moderntabs$hasCustomTabContent()) {
             for(ResourceLocation sectionLocation : tabExtension.moderntabs$getCustomTabContent().getSections()) {
-                Section section = Sections.get(sectionLocation);
+                Section section = SectionUtil.get(sectionLocation);
                 if(section != null) {
                     if (section.getContent().contains(stack) && section.getTitle().getText() != null) {
                         list1.add(i, section.getTitle().getText().copy().withStyle(ChatFormatting.BLUE));
                     }
-                } else {
-                    ModernTabs.logWarning("Section: " + sectionLocation + " - does not exist!");
                 }
             }
         }

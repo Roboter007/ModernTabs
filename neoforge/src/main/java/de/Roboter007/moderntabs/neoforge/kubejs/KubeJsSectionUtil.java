@@ -1,14 +1,15 @@
 package de.Roboter007.moderntabs.neoforge.kubejs;
 
 import de.Roboter007.moderntabs.ModernTabs;
-import de.Roboter007.moderntabs.util.SectionUtil;
+//import de.Roboter007.moderntabs.util.SectionUtil;
 import net.minecraft.resources.ResourceLocation;
 
 import java.util.List;
 
+@Deprecated(forRemoval = true)
 public class KubeJsSectionUtil {
 
-    public static void addItem(String sectionId, String itemId) {
+    /*public static void addItem(String sectionId, String itemId) {
         SectionUtil.addItemByLocation(ResourceLocation.parse(itemId), ResourceLocation.parse(sectionId));
     }
 
@@ -35,6 +36,6 @@ public class KubeJsSectionUtil {
 
     public static void setVisibility(String itemId, SectionUtil.ItemVisibility type) {
         SectionUtil.setVisibility(ResourceLocation.parse(itemId), type);
-    }
+    } */
 
 }

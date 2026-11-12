@@ -6,8 +6,11 @@ import de.Roboter007.moderntabs.color.SimpleColor;
 import de.Roboter007.moderntabs.platform.ModernTabsPlatform;
 import de.Roboter007.moderntabs.tab.content.TabContent;
 import de.Roboter007.moderntabs.tab.searchbar.Searchbar;
+import de.Roboter007.moderntabs.tab.section.Section;
 import de.Roboter007.moderntabs.tab.section.states.ElementOrientation;
+import de.Roboter007.moderntabs.tab.title.CustomTabTitle;
 import de.Roboter007.moderntabs.tab.title.SpriteTabTitle;
+import de.Roboter007.moderntabs.util.SectionUtil;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.CreativeModeTab;
@@ -75,7 +78,14 @@ public final class ExampleTab {
         TabContent content = new TabContent()
                 .addSection(SECTION_BUILDING_BLOCKS)
                 .addSection(SECTION_TOOLS_AND_WEAPONS)
-                .addSection(SECTION_FOOD);
+                .addSection(SECTION_FOOD)
+                .addSection(ModernTabs.path("test"));
+
+        Section test = new Section()
+                .addContent(Items.ACACIA_BOAT.getDefaultInstance())
+                        .title(new CustomTabTitle<>().color(ColorPresets.AQUAMARINE));
+
+        SectionUtil.register(ModernTabs.path("test"), test);
 
         /*SectionUtil.addItemList(SECTION_BUILDING_BLOCKS, BUILDING_BLOCKS);
         SectionUtil.addItemList(SECTION_TOOLS_AND_WEAPONS, TOOLS_AND_WEAPONS);

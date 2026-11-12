@@ -10,9 +10,6 @@ import net.minecraft.world.item.ItemStack;
 
 public interface CreativeModeTabExtension {
 
-    // experimental
-    void modernTabs$addItem(ItemStack stack, boolean searchable);
-
     // boolean options
     void moderntabs$setSectionsEnabled(boolean sectionsEnabled);
     boolean moderntabs$hasCustomSections();

@@ -1,113 +1,115 @@
 package de.Roboter007.moderntabs.util;
 
-import de.Roboter007.moderntabs.ModernTabs;
-import net.minecraft.core.Holder;
-import net.minecraft.core.RegistryAccess;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
+import de.Roboter007.moderntabs.tab.content.TabContent;
+import de.Roboter007.moderntabs.tab.extensions.CreativeModeTabExtension;
+import de.Roboter007.moderntabs.tab.section.Section;
+import de.Roboter007.moderntabs.tab.section.SectionReloadListener;
+import de.Roboter007.moderntabs.tab.section.states.ToggleState;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.tags.TagKey;
-import net.minecraft.world.item.Item;
+import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.ItemLike;
 
 import java.util.*;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.function.Function;
 
-//ToDo: fix Bug: sections get suddenly to other tabs applied that shouldn't have these sections
-// remove SectionUtil in favor of the new system
 public final class SectionUtil {
-    public static final Map<ResourceLocation, ResourceLocation> ITEM_TAG_TO_SECTION = new ConcurrentHashMap<>();
-    private static final Map<ResourceLocation, ResourceLocation> ITEM_TO_SECTION = new ConcurrentHashMap<>();
 
-    private static final Map<ResourceLocation, ItemVisibility> ITEM_VISIBILITY = new HashMap<>();
-    private static final Map<Item, Function<Item, ItemStack>> STACK_TRANSFORM = new HashMap<>();
+    public static final SectionReloadListener RELOAD_LISTENER = new SectionReloadListener();
 
-    public static void addItemByLocation(ResourceLocation sectionLocation, ResourceLocation itemLocation) {
-        ITEM_TO_SECTION.put(sectionLocation, itemLocation);
-    }
+    private static Map<ResourceLocation, Section> SECTION_BY_ID = Map.of();
+    private static Map<Section, ResourceLocation> IDS_BY_SECTION = Map.of();
 
-    public static void addItemTagByLoc(ResourceLocation sectionLocation, ResourceLocation tagLocation) {
-        ITEM_TAG_TO_SECTION.put(sectionLocation, tagLocation);
-    }
+    private static Set<ResourceLocation> COLLAPSED_IDS = new HashSet<>();
 
-    public static void addItem(ResourceLocation sectionLocation, ItemLike item) {
-        ITEM_TO_SECTION.put(BuiltInRegistries.ITEM.getKey(item.asItem()), sectionLocation);
-    }
+    private SectionUtil() {}
 
-    public static void addItem(String sectionId, ItemLike item) {
-        ITEM_TO_SECTION.put(BuiltInRegistries.ITEM.getKey(item.asItem()), ResourceLocation.parse(sectionId));
-    }
-
-    public static void addItemsByTag(String sectionId, String tagId) {
-        if(tagId.charAt(0) == '#') {
-            ResourceLocation tagLocation = ResourceLocation.parse(sectionId.substring(1));
-            ITEM_TAG_TO_SECTION.put(tagLocation, ResourceLocation.parse(sectionId));
-        } else {
-            ModernTabs.LOGGER.error("tried to the tag: {} to section: {}", tagId, sectionId);
+    /*public static void register(ResourceLocation sectionLocation, Section section) {
+        SECTION_BY_ID.put(sectionLocation, section);
+        IDS_BY_SECTION.put(section, sectionLocation);
+        if (isCollapsedByDefault(section)) {
+            COLLAPSED_IDS.add(sectionLocation);
         }
+    } */
+
+    public static boolean isCollapsible(Section section) {
+        return section.getSectionToggle() != null;
     }
 
-    public static void resolveItemTags(RegistryAccess registryAccess) {
-        for(ResourceLocation tagLocation : ITEM_TAG_TO_SECTION.keySet()) {
-            List<Item> itemsFromTag = registryAccess.lookupOrThrow(Registries.ITEM).get(TagKey.create(Registries.ITEM, tagLocation))
-                    .map(contents -> contents.stream().map(Holder::value).toList()).orElse(List.of());
-            if(!itemsFromTag.isEmpty()) {
-                ResourceLocation sectionLocation = ITEM_TAG_TO_SECTION.get(tagLocation);
-                addItemList(sectionLocation, itemsFromTag);
+    public static boolean isCollapsedByDefault(Section section) {
+        return isCollapsible(section) && section.getSectionToggle().getDefaultState() == ToggleState.COLLAPSED;
+    }
+
+    public static boolean sectionCollapsed(Section section) {
+        if(isCollapsible(section)) {
+            ResourceLocation location = IDS_BY_SECTION.get(section);
+            return location != null && COLLAPSED_IDS.contains(location);
+        }
+        return false;
+    }
+
+    public static boolean toggleCollapsedState(Section section) {
+        if(isCollapsible(section)) {
+            ResourceLocation location = getId(section);
+
+            if (location != null) {
+                final Set<ResourceLocation> updatedIds = new HashSet<>(COLLAPSED_IDS);
+                if (!updatedIds.remove(location)) {
+                    updatedIds.add(location);
+                }
+                COLLAPSED_IDS = Set.copyOf(updatedIds);
+                return true;
+            } else {
+                return false;
             }
         }
+        return false;
     }
 
-    public static void addItems(String sectionId, ItemLike... items) {
-        for(ItemLike item : items) {
-            addItem(sectionId, item);
+    public static Set<ResourceLocation> collapsedState() {
+        return COLLAPSED_IDS;
+    }
+
+    public static Section get(ResourceLocation id) {
+        return SECTION_BY_ID.get(id);
+    }
+
+    public static ResourceLocation getId(Section section) {
+        return IDS_BY_SECTION.get(section);
+    }
+
+    public static List<Section> getSectionsFromTab(CreativeModeTab tab) {
+        CreativeModeTabExtension tabExtension = (CreativeModeTabExtension) tab;
+        if(tabExtension.moderntabs$hasCustomTabContent()) {
+            TabContent tabContent = tabExtension.moderntabs$getCustomTabContent();
+            return tabContent.getSections().stream().map(SECTION_BY_ID::get).filter(Objects::nonNull).toList();
+        } else {
+            return new ArrayList<>();
         }
     }
 
-    public static void addItemList(String sectionId, List<ItemLike> items) {
-        for(ItemLike item : items) {
-            addItem(sectionId, item);
+    public static List<ItemStack> getContentForSection(ResourceLocation resourceLocation) {
+        Section section = SECTION_BY_ID.get(resourceLocation);
+        if(section != null) {
+            return section.getContent();
+        } else {
+            return new ArrayList<>();
         }
     }
 
-    public static void addItemList(ResourceLocation sectionLocation, List<Item> items) {
-        for(ItemLike item : items) {
-            addItem(sectionLocation, item);
-        }
+    public static void reload(Map<ResourceLocation, Section> newEntries) {
+        Map<ResourceLocation, Section> byIdCopy = new HashMap<>(newEntries);
+        Map<Section, ResourceLocation> idsCopy = new HashMap<>();
+        newEntries.forEach((id, section) -> idsCopy.put(section, id));
+
+        SECTION_BY_ID = Map.copyOf(byIdCopy);
+        IDS_BY_SECTION = Map.copyOf(idsCopy);
+
+        Set<ResourceLocation> collapsed = new HashSet<>();
+
+        newEntries.forEach((id, section) -> {
+            if (isCollapsedByDefault(section)) {
+                collapsed.add(id);
+            }
+        });
+        COLLAPSED_IDS = Set.copyOf(collapsed);
     }
-
-    public static ResourceLocation sectionOf(ItemLike item) {
-        return ITEM_TO_SECTION.get(BuiltInRegistries.ITEM.getKey(item.asItem()));
-    }
-
-    public static void setVisibility(ItemLike item, ItemVisibility type) {
-        ITEM_VISIBILITY.put(BuiltInRegistries.ITEM.getKey(item.asItem()), type);
-    }
-
-    public static void setVisibility(ResourceLocation item, ItemVisibility type) {
-        ITEM_VISIBILITY.put(item, type);
-    }
-
-    public static void setStackTransform(ItemLike item, Function<Item, ItemStack> transform) {
-        STACK_TRANSFORM.put(item.asItem(), transform);
-    }
-
-    public static ItemStack applyTransform(ItemStack stack) {
-        final Function<Item, ItemStack> transform = STACK_TRANSFORM.get(stack.getItem());
-        return transform == null ? stack : transform.apply(stack.getItem());
-    }
-
-    public enum ItemVisibility {
-        INVISIBLE,
-        SEARCH_ONLY;
-
-        public boolean has(Item item) {
-            return this == ITEM_VISIBILITY.get(BuiltInRegistries.ITEM.getKey(item));
-        }
-    }
-
-
-
 }

@@ -5,6 +5,7 @@ import com.google.gson.JsonElement;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.JsonOps;
+import de.Roboter007.moderntabs.util.SectionUtil;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
@@ -34,6 +35,6 @@ public class SectionReloadListener extends SimpleJsonResourceReloadListener {
                 LOGGER.error("ModernTabs: couldn't parse section '{}': {}", entry.getKey(), result);
             }
         }
-        Sections.reload(parsed);
+        SectionUtil.reload(parsed);
     }
 }

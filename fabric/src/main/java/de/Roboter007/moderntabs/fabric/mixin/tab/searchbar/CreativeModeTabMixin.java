@@ -13,14 +13,20 @@ public class CreativeModeTabMixin implements SearchbarPlatform {
     private CreativeModeTab.Type type;
     @Unique
     public int moderntabs$searchbarLength = 89;
+    @Unique
+    private CreativeModeTab.Type moderntabs$originalType = null;
+
     @Override
     public void moderntabs$setSearchbarEnabled(boolean hasSearchbar) {
+        if (this.moderntabs$originalType == null) {
+            this.moderntabs$originalType = this.type;
+        }
         if (hasSearchbar) {
             if (this.type == CreativeModeTab.Type.CATEGORY) {
                 this.type = CreativeModeTab.Type.SEARCH;
             }
         } else {
-            this.type = CreativeModeTab.Type.CATEGORY;
+            this.type = this.moderntabs$originalType;
         }
     }
 

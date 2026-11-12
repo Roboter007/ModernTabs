@@ -3,7 +3,6 @@ package de.Roboter007.moderntabs.fabric;
 import de.Roboter007.moderntabs.ModernTabs;
 import de.Roboter007.moderntabs.command.ModernTabsCommand;
 import de.Roboter007.moderntabs.tab.example.ExampleTab;
-import de.Roboter007.moderntabs.util.SectionUtil;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.CommonLifecycleEvents;
@@ -18,8 +17,8 @@ public final class ModernTabsFabric implements ModInitializer {
 
     @Override
     public void onInitialize() {
-        ModernTabs.applyTabDesign();
-        CommonLifecycleEvents.TAGS_LOADED.register((registries, client) -> SectionUtil.resolveItemTags(registries));
+        ModernTabs.applyTabDesigns();
+        //CommonLifecycleEvents.TAGS_LOADED.register((registries, client) -> SectionUtil.resolveItemTags(registries));
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> ModernTabsCommand.register(dispatcher));
 
         if(ModernTabs.isExampleTabEnabled()) {

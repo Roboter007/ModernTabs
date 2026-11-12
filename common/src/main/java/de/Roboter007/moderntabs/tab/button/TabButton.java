@@ -102,7 +102,7 @@ public class TabButton {
                 }
             }
         }
-        ModernTabs.logWarning("Failed to look up the tab button sprite - row: " + row.name() + ", column: " + column.name() + ", selectionState: " + selection.name());
+        ModernTabs.LOGGER.warn("Failed to look up the tab button sprite - row: {}, column: {}, selectionState: {}", row.name(), column.name(), selection.name());
         return new TabButtonSprite(row, column, selection);
     }
 }

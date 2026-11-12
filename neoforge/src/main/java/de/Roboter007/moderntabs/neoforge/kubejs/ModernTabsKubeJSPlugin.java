@@ -3,14 +3,13 @@ package de.Roboter007.moderntabs.neoforge.kubejs;
 import de.Roboter007.moderntabs.ModernTabs;
 import de.Roboter007.moderntabs.color.ColorPresets;
 import de.Roboter007.moderntabs.color.SimpleColor;
-import de.Roboter007.moderntabs.tab.button.TabButton;
-import de.Roboter007.moderntabs.tab.icon.TabIcon;
+import de.Roboter007.moderntabs.tab.section.Section;
+import de.Roboter007.moderntabs.tab.section.states.AnimationMode;
 import de.Roboter007.moderntabs.tab.title.AuraTabTitle;
 import de.Roboter007.moderntabs.tab.title.CustomTabTitle;
 import de.Roboter007.moderntabs.tab.title.SpriteTabTitle;
 import de.Roboter007.moderntabs.tab.section.states.ElementOrientation;
 import de.Roboter007.moderntabs.color.ComplexColor;
-import de.Roboter007.moderntabs.util.SectionUtil;
 import dev.latvian.mods.kubejs.plugin.KubeJSPlugin;
 import dev.latvian.mods.kubejs.script.BindingRegistry;
 
@@ -28,10 +27,14 @@ public class ModernTabsKubeJSPlugin implements KubeJSPlugin {
         bindings.add("AuraTabTitle", AuraTabTitle.class);
         bindings.add("SpriteTabTitle", SpriteTabTitle.class);
         bindings.add("CustomTabTitle", CustomTabTitle.class);
-        bindings.add("TabButton", TabButton.class);
-        bindings.add("TabIcon", TabIcon.class);
-        bindings.add("SectionUtil", KubeJsSectionUtil.class);
+        bindings.add("TabBackground", KubeJsTabBackground.class);
+        bindings.add("TabButton", KubeJsTabButton.class);
+        bindings.add("TabIcon", KubeJsTabIcon.class);
         bindings.add("Searchbar", KubeJsSearchbar.class);
-        bindings.add("ItemVisibility", SectionUtil.ItemVisibility.class);
+        bindings.add("Banner", KubeJsBanner.class);
+        bindings.add("Overlay", KubeJsOverlay.class);
+        bindings.add("AnimationMode", AnimationMode.class);
+        bindings.add("Section", Section.class);
+        bindings.add("TabContent", KubeJsTabContent.class);
     }
 }

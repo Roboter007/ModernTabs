@@ -9,6 +9,7 @@ import de.Roboter007.moderntabs.tab.content.TabContent;
 import de.Roboter007.moderntabs.tab.designs.TabDesignReloadListener;
 import de.Roboter007.moderntabs.tab.extensions.CreativeModeTabExtension;
 import de.Roboter007.moderntabs.platform.ModernTabsPlatform;
+import de.Roboter007.moderntabs.tab.extensions.SectionLayoutExtension;
 import de.Roboter007.moderntabs.tab.icon.TabIcon;
 import de.Roboter007.moderntabs.tab.searchbar.Searchbar;
 import de.Roboter007.moderntabs.tab.title.CustomTabTitle;
@@ -23,8 +24,7 @@ import java.util.*;
 
 import static de.Roboter007.moderntabs.util.CodecUtil.nullable;
 
-// ToDo: merge TabTitle stuff, with banner text rendering stuff for the same text logic (targeted version: v1.8.0)
-//  add full Resource Pack, KubeJs and code compatibility, so no separate stuff has to be created, but should be cross-compatible (targeted version: v1.8.0)
+// ToDo: improve tab content & section logic (targeted version: v1.8.1)
 //  add support for fully customizing the content of the tabs (targeted version: v1.9.0)
 //  creative mode tab editor (targeted version: v2.0.0)
 //  update to newer versions than 1.21.1 (targeted version: after v2.0.0)
@@ -38,21 +38,12 @@ public class ModernTabs {
     // Disabled by default
     private static boolean EXAMPLE_TAB_ENABLED = ModernTabsPlatform.get().isDevEnvironment();
     public static final TabDesignReloadListener TAB_DESIGN_RELOAD_LISTENER = new TabDesignReloadListener();
-    private static final HashMap<ResourceLocation, TabDesign> UNAPPLIED_TAB_DESIGN_MAP = new HashMap<>();
+
+    private static final Map<ResourceLocation, TabDesign> TAB_DESIGN_MAP = new HashMap<>();
 
     public static void logWarning(String warning) {
         LOGGER.warn("[" + MOD_NAME + "]  {}", "Please report this bug to the mod author via Github - https://github.com/Roboter007/ModernTabs/issues");
         LOGGER.warn("[" + MOD_NAME + "]  {}", warning);
-    }
-
-    public static void reload(Map<ResourceLocation, TabDesign> newEntries) {
-        for(Map.Entry<ResourceLocation, TabDesign> entry : newEntries.entrySet()) {
-            CreativeModeTab tab = BuiltInRegistries.CREATIVE_MODE_TAB.get(entry.getKey());
-            if(tab != null) {
-                TabDesign tabDesign = entry.getValue();
-                tabDesign.apply(tab);
-            }
-        }
     }
 
     // Example Tab -> has to be enabled to work
@@ -64,6 +55,11 @@ public class ModernTabs {
         ModernTabs.EXAMPLE_TAB_ENABLED = exampleTab;
     }
 
+    // Utility
+    public static ResourceLocation path(final String path) {
+        return ResourceLocation.fromNamespaceAndPath(MOD_ID, path);
+    }
+
     // no need for look up in Registry
     public static void configureTab(CreativeModeTab tab, TabDesign tabDesign) {
         tabDesign.apply(tab);
@@ -71,24 +67,50 @@ public class ModernTabs {
 
     // needs to look up the instance for the CreativeModeTab in the registry
     public static void configureTab(ResourceLocation tabLocation, TabDesign tabDesign) {
-        UNAPPLIED_TAB_DESIGN_MAP.put(tabLocation, tabDesign);
+        TAB_DESIGN_MAP.put(tabLocation, tabDesign);
     }
 
     public static void configureTab(String tabId, TabDesign tabDesign) {
-        UNAPPLIED_TAB_DESIGN_MAP.put(ResourceLocation.parse(tabId), tabDesign);
+        TAB_DESIGN_MAP.put(ResourceLocation.parse(tabId), tabDesign);
     }
 
-    public static void applyTabDesign() {
-        for(Map.Entry<ResourceLocation, TabDesign> entry : UNAPPLIED_TAB_DESIGN_MAP.entrySet()) {
+    public static void applyTabDesigns() {
+        for(Map.Entry<ResourceLocation, TabDesign> entry : TAB_DESIGN_MAP.entrySet()) {
             CreativeModeTab tab = BuiltInRegistries.CREATIVE_MODE_TAB.get(entry.getKey());
             TabDesign tabDesign = entry.getValue();
             tabDesign.apply(tab);
         }
     }
 
-    // Utility
-    public static ResourceLocation path(final String path) {
-        return ResourceLocation.fromNamespaceAndPath(MOD_ID, path);
+    public static void reload(Map<ResourceLocation, TabDesign> newEntries) {
+        for(Map.Entry<ResourceLocation, TabDesign> entry : TAB_DESIGN_MAP.entrySet()) {
+            ResourceLocation tabLocation = entry.getKey();
+            CreativeModeTab tab = BuiltInRegistries.CREATIVE_MODE_TAB.get(tabLocation);
+            SectionLayoutExtension extension = (SectionLayoutExtension) tab;
+            if(tab != null) {
+                if(!newEntries.containsKey(tabLocation)) {
+                    new TabDesign().apply(tab);
+
+                    ModernTabs.LOGGER.info("infos for tab: " + tabLocation.toString());
+                    ModernTabs.LOGGER.info(tab.getDisplayItems().toString());
+                    if(tab.getDisplayItems().isEmpty()) {
+                        ModernTabs.LOGGER.warn("display items by tab are empty");
+                    }
+                }
+            }
+        }
+
+        for(Map.Entry<ResourceLocation, TabDesign> entry : newEntries.entrySet()) {
+            ResourceLocation tabLocation = entry.getKey();
+            CreativeModeTab tab = BuiltInRegistries.CREATIVE_MODE_TAB.get(tabLocation);
+            if(tab != null) {
+                TabDesign tabDesign = entry.getValue();
+                tabDesign.apply(tab);
+                if(!TAB_DESIGN_MAP.containsKey(tabLocation)) {
+                    TAB_DESIGN_MAP.put(tabLocation, tabDesign);
+                }
+            }
+        }
     }
 
     public static class TabDesign {

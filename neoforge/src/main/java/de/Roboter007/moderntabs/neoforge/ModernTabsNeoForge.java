@@ -24,7 +24,7 @@ public final class ModernTabsNeoForge {
     public ModernTabsNeoForge(final IEventBus modEventBus, final ModContainer modContainer) {
         ModernTabsPlatform.init(new NeoForgePlatform());
         modEventBus.addListener(EventPriority.LOWEST, (FMLLoadCompleteEvent event) -> {
-            ModernTabs.applyTabDesign();
+            ModernTabs.applyTabDesigns();
         });
         if(ModernTabs.isExampleTabEnabled()) {
             DeferredRegister<CreativeModeTab> EXAMPLE_TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, ModernTabs.MOD_ID);
