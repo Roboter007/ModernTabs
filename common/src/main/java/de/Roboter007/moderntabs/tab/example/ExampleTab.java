@@ -69,18 +69,18 @@ public final class ExampleTab {
 
         Searchbar searchbar = new Searchbar().orientation(ElementOrientation.RIGHT);
 
+        TabContent content = new TabContent()
+                .addSection(SECTION_BUILDING_BLOCKS)
+                .addSection(SECTION_TOOLS_AND_WEAPONS)
+                .addSection(SECTION_FOOD);
+
         /*AuraTabTitle auraTabTitel = (AuraTabTitle) new AuraTabTitle()
                 .color2(new ComplexColor("#36454F").darken(0.4f))
                 .color(new ComplexColor("#36454F"))
                 .textOrientation(ElementOrientation.RIGHT)
                 .backgroundColor(new ComplexColor("#36454F").darken(0.75f)); */
 
-        TabContent content = new TabContent()
-                .addSection(SECTION_BUILDING_BLOCKS)
-                .addSection(SECTION_TOOLS_AND_WEAPONS)
-                .addSection(SECTION_FOOD)
-                .addSection(ModernTabs.path("test"));
-
+        /*
         Section test = new Section()
                 .addContent(Items.ACACIA_BOAT.getDefaultInstance())
                         .title(new CustomTabTitle<>().color(ColorPresets.AQUAMARINE));
