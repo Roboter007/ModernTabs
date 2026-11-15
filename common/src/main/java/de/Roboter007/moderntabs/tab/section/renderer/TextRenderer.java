@@ -51,8 +51,4 @@ public class TextRenderer {
         RenderSystem.disableScissor();
         ps.popPose();
     }
-
-    public static void drawAuraText(GuiGraphics graphics, Component text, int color1, int color2, int x, int y) {
-        drawAuraText(graphics, text, null, null, color1, color2, true, false, x, y);
-    }
 }

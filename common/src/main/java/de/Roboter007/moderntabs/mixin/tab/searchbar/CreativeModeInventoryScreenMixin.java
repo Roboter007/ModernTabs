@@ -62,9 +62,9 @@ public abstract class CreativeModeInventoryScreenMixin extends EffectRenderingIn
             if (orientation == ElementOrientation.LEFT) {
                 x = this.leftPos + 8;
             } else if (orientation == ElementOrientation.CENTERED) {
-                x = this.leftPos + 8 + 162 / 2 - tabExtension.moderntabs$getCustomSearchbar().getEditBoxWidth() / 2;
+                x = this.leftPos + 8 + 162 / 2 - searchbar.getWidth() / 2;
             } else {
-                x = this.leftPos + 80;
+                x = this.leftPos + 170 - searchbar.getWidth();
             }
 
             x = x + searchbar.getOffset().x();
@@ -93,7 +93,7 @@ public abstract class CreativeModeInventoryScreenMixin extends EffectRenderingIn
             } else if (orientation == ElementOrientation.CENTERED) {
                 x = this.leftPos + 10 + 162 / 2 - searchbar.getEditBoxWidth() / 2;
             } else {
-                x = this.leftPos + 82;
+                x = this.leftPos + 172 - searchbar.getEditBoxWidth();
             }
 
             this.searchBox.setX(x);
