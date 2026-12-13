@@ -2,19 +2,18 @@ package de.Roboter007.moderntabs.mixin.tab;
 
 import de.Roboter007.moderntabs.tab.background.TabBackground;
 import de.Roboter007.moderntabs.tab.button.TabButton;
-import de.Roboter007.moderntabs.tab.content.TabContent;
+import de.Roboter007.moderntabs.tab.content.Content;
 import de.Roboter007.moderntabs.tab.extensions.CreativeModeTabExtension;
 import de.Roboter007.moderntabs.platform.SearchbarPlatform;
 import de.Roboter007.moderntabs.tab.searchbar.Searchbar;
 import de.Roboter007.moderntabs.tab.title.CustomTabTitle;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.CreativeModeTab;
-import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.*;
 
-import java.util.Collection;
-import java.util.Set;
+import java.util.ArrayList;
+import java.util.List;
 
 @Mixin(CreativeModeTab.class)
 public class CreativeModeTabMixin implements CreativeModeTabExtension {
@@ -28,6 +27,8 @@ public class CreativeModeTabMixin implements CreativeModeTabExtension {
     @Unique
     public boolean moderntabs$allowLessVisibleRows = false;
     @Unique
+    public boolean moderntabs$overwritesDefaultContent = false;
+    @Unique
     public TabBackground moderntabs$background = null;
     @Unique
     public TabButton moderntabs$tabButton = null;
@@ -40,7 +41,9 @@ public class CreativeModeTabMixin implements CreativeModeTabExtension {
     @Unique
     public ResourceLocation moderntabs$scroller = null;
     @Unique
-    public TabContent moderntabs$tabContent = null;
+    public List<ResourceLocation> moderntabs$sections = new ArrayList<>();
+    @Unique
+    public Content moderntabs$tabContent = null;
 
     @Override
     public void moderntabs$setSectionsEnabled(boolean sectionsEnabled) {
@@ -60,6 +63,16 @@ public class CreativeModeTabMixin implements CreativeModeTabExtension {
     @Override
     public boolean moderntabs$doesAllowLessVisibleRows() {
         return moderntabs$allowLessVisibleRows;
+    }
+
+    @Override
+    public void moderntabs$setOverwritingDefaultContent(boolean overwritesDefaultContent) {
+        this.moderntabs$overwritesDefaultContent = overwritesDefaultContent;
+    }
+
+    @Override
+    public boolean moderntabs$isOverwritingDefaultContent() {
+        return this.moderntabs$overwritesDefaultContent;
     }
 
     @Override
@@ -145,12 +158,22 @@ public class CreativeModeTabMixin implements CreativeModeTabExtension {
     }
 
     @Override
-    public TabContent moderntabs$getCustomTabContent() {
+    public List<ResourceLocation> moderntabs$getSections() {
+        return this.moderntabs$sections;
+    }
+
+    @Override
+    public void moderntabs$setSections(List<ResourceLocation> sections) {
+        this.moderntabs$sections = sections;
+    }
+
+    @Override
+    public Content moderntabs$getCustomTabContent() {
         return this.moderntabs$tabContent;
     }
 
     @Override
-    public void moderntabs$setCustomTabContent(TabContent tabContent) {
+    public void moderntabs$setCustomTabContent(Content tabContent) {
         this.moderntabs$tabContent = tabContent;
     }
 

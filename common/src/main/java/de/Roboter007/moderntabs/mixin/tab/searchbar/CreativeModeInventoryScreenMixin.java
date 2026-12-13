@@ -50,7 +50,16 @@ public abstract class CreativeModeInventoryScreenMixin extends EffectRenderingIn
 
         if (tabExtension.moderntabs$hasCustomSearchbar()) {
             ResourceLocation searchbarLocation = searchbar.getSearchbarLocation();
-            SimpleColor color = Optional.ofNullable(searchbar.getColor()).orElse(tabExtension.moderntabs$getBackground().getColor());
+
+            //ToDo: better solution
+            SimpleColor backgroundColor;
+            if(tabExtension.moderntabs$hasCustomBackground()) {
+                backgroundColor = tabExtension.moderntabs$getBackground().getColor();
+            } else {
+                backgroundColor = null;
+            }
+
+            SimpleColor color = Optional.ofNullable(searchbar.getColor()).orElse(backgroundColor);
 
             if (color != null) {
                 guiGraphics.setColor(color.normalizedRed(), color.normalizedGreen(), color.normalizedBlue(), color.normalizedAlpha());

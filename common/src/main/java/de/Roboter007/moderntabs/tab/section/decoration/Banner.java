@@ -12,7 +12,7 @@ import java.util.Optional;
 
 import static de.Roboter007.moderntabs.util.CodecUtil.nullable;
 
-public class Banner implements Decoration{
+public class Banner implements Decoration {
     public static final ResourceLocation MISSING_BANNER = ModernTabs.path("banner/missing_banner");
     public static final ResourceLocation COLORED_BANNER = ModernTabs.path("banner/colored_banner");
 
@@ -34,7 +34,7 @@ public class Banner implements Decoration{
 
     @SuppressWarnings("OptionalUsedAsFieldOrParameterType")
     private static Banner codec(Optional<ResourceLocation> sprite, Optional<AnimationMode> animationMode, Optional<SimpleColor> color) {
-        return new Banner(sprite.orElse(null), animationMode.orElse(null), color.orElse(null));
+        return new Banner(sprite.orElse(null), animationMode.orElse(AnimationMode.NOT_ANIMATED), color.orElse(null));
     }
 
     public Banner() {}

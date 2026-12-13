@@ -4,7 +4,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import de.Roboter007.moderntabs.ModernTabs;
 import de.Roboter007.moderntabs.color.SimpleColor;
-import de.Roboter007.moderntabs.tab.content.TabContent;
+import de.Roboter007.moderntabs.tab.content.Content;
 import de.Roboter007.moderntabs.tab.extensions.CreativeModeTabExtension;
 import de.Roboter007.moderntabs.graphics.CustomGuiGraphics;
 import de.Roboter007.moderntabs.tab.section.decoration.Banner;
@@ -203,8 +203,8 @@ public class SectionRenderer {
     }
 
     public static void renderSectionToggle(CreativeModeTabExtension extension, GuiGraphics graphics, Section section, boolean collapsed, int sectionX, int sectionY, int sectionW, int sectionH, boolean isHovering) {
-        int width = 11;
-        int height = 8;
+        int width = 13;
+        int height = 10;
 
         if(SectionUtil.isCollapsible(section)) {
             int orientatedX;
@@ -285,12 +285,12 @@ public class SectionRenderer {
         SEARCH_COLLAPSED.remove(tab);
 
         if(tabExtension.moderntabs$hasCustomTabContent()) {
-            TabContent content = tabExtension.moderntabs$getCustomTabContent();
+            Content content = tabExtension.moderntabs$getCustomTabContent();
 
-            List<ItemStack> unassigned = content.getTabContent();
-            if(!content.isOverwritingDefaultContent()) {
+            List<ItemStack> unassigned = content.getResolvedContent();
+            if(!tabExtension.moderntabs$isOverwritingDefaultContent()) {
                 List<ItemStack> originalItems = originalDisplayItems.stream().toList();
-                if(unassigned == null || unassigned.isEmpty()) {
+                if(unassigned.isEmpty()) {
                     unassigned = originalItems;
                 } else {
                     unassigned.addAll(originalItems);
@@ -310,7 +310,7 @@ public class SectionRenderer {
             if (!sections.isEmpty()) {
                 TAB_SECTIONS.put(tab, sections);
 
-                int totalRows = layoutSections(sections, y, yValues, layoutItems, section -> countLeftoverItems(!SectionUtil.sectionCollapsed(section), section.getContent(), layoutItems, contentItems, searchItems));
+                int totalRows = layoutSections(sections, y, yValues, layoutItems, section -> countLeftoverItems(!SectionUtil.sectionCollapsed(section), section.getContent().getResolvedContent(), layoutItems, contentItems, searchItems));
                 TOTAL_ROWS.put(tab, totalRows);
             } else {
                 TAB_SECTIONS.put(tab, List.of());
@@ -323,7 +323,7 @@ public class SectionRenderer {
     public static List<ItemStack> layoutSearchResults(CreativeModeTab tab, List<ItemStack> results) {
         CreativeModeTabExtension tabExtension = (CreativeModeTabExtension) tab;
         if(tabExtension.moderntabs$hasCustomTabContent()) {
-            TabContent tabContent = tabExtension.moderntabs$getCustomTabContent();
+            Content tabContent = tabExtension.moderntabs$getCustomTabContent();
             List<Section> sections = SectionUtil.getSectionsFromTab(tab);
             HashMap<Section, List<ItemStack>> matches = new HashMap<>();
 
@@ -331,7 +331,7 @@ public class SectionRenderer {
                 for(Section section : sections) {
                     List<ItemStack> contentMatches = new ArrayList<>();
                     for(ItemStack stack : results) {
-                        if(section.getContent().contains(stack)) {
+                        if(section.getContent().getResolvedContent().contains(stack)) {
                             contentMatches.add(stack);
                         }
                     }
@@ -340,9 +340,9 @@ public class SectionRenderer {
             }
 
             List<ItemStack> unassigned = getUnassignedItems(sections, results);
-            if(tabContent.getTabContent() != null) {
+            if(tabContent.getResolvedContent() != null) {
                 for (ItemStack stack : results) {
-                    if (tabContent.getTabContent().contains(stack)) {
+                    if (tabContent.getResolvedContent().contains(stack)) {
                         unassigned.add(stack);
                     }
                 }
@@ -385,7 +385,7 @@ public class SectionRenderer {
         List<ItemStack> unassigned = new ArrayList<>(results);
         if(!sections.isEmpty()) {
             for (Section section : sections) {
-                unassigned.removeIf(stack -> section.getContent().contains(stack));
+                unassigned.removeIf(stack -> section.getContent().getResolvedContent().contains(stack));
             }
         }
         return unassigned;

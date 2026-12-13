@@ -1,7 +1,6 @@
 package de.Roboter007.moderntabs.color;
 
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.Roboter007.moderntabs.util.ColorUtil;
 
 public class SimpleColor {
@@ -10,8 +9,8 @@ public class SimpleColor {
 
     protected int argbColor;
 
-    public SimpleColor(String htmlColor) {
-        this(ColorUtil.parse(htmlColor).getOrThrow());
+    public SimpleColor(String color) {
+        this(ColorUtil.parseOrPreset(color).getOrThrow());
     }
 
     public SimpleColor(int argbColor) {

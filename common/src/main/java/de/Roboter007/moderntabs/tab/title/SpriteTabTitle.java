@@ -25,18 +25,18 @@ public class SpriteTabTitle extends CustomTabTitle<SpriteTabTitle> {
             CodecUtil.CODEC.optionalFieldOf("offset", new Vector2i()).forGetter(SpriteTabTitle::getOffset),
             StringRepresentable.fromEnum(ElementOrientation::values).optionalFieldOf("orientation", ElementOrientation.LEFT).forGetter(SpriteTabTitle::getTextOrientation),
             SimpleColor.CODEC.optionalFieldOf("backgroundColor").forGetter(nullable(SpriteTabTitle::getBackgroundColor)),
-            ResourceLocation.CODEC.optionalFieldOf("spriteLocation").forGetter(nullable(SpriteTabTitle::getSpriteTitelLocation)),
+            ResourceLocation.CODEC.optionalFieldOf("spriteLocation").forGetter(nullable(SpriteTabTitle::getSpriteTitleLocation)),
             Codec.INT.optionalFieldOf("width", 0).forGetter(SpriteTabTitle::getWidth),
             Codec.INT.optionalFieldOf("height", 0).forGetter(SpriteTabTitle::getHeight)
     ).apply(instance, SpriteTabTitle::codec));
 
-    private ResourceLocation spriteTitelLocation;
+    private ResourceLocation spriteTitleLocation;
     private int width;
     private int height;
 
-    public SpriteTabTitle(@Nullable Vector2i offset, @Nullable ElementOrientation textOrientation, @Nullable SimpleColor backgroundColor, @Nullable ResourceLocation spriteTitelLocation, int width, int height) {
+    public SpriteTabTitle(@Nullable Vector2i offset, @Nullable ElementOrientation textOrientation, @Nullable SimpleColor backgroundColor, @Nullable ResourceLocation spriteTitleLocation, int width, int height) {
         super(null, offset, textOrientation, backgroundColor, null, null, null);
-        this.spriteTitelLocation = spriteTitelLocation;
+        this.spriteTitleLocation = spriteTitleLocation;
         this.width = width;
         this.height = height;
     }
@@ -47,18 +47,18 @@ public class SpriteTabTitle extends CustomTabTitle<SpriteTabTitle> {
     }
 
     public SpriteTabTitle() {
-        this.spriteTitelLocation = null;
+        this.spriteTitleLocation = null;
         this.width = 0;
         this.height = 0;
     }
 
-    public SpriteTabTitle spriteTitelLocation(String spriteId) {
-        this.spriteTitelLocation = ResourceLocation.parse(spriteId);
+    public SpriteTabTitle spriteTitleLocation(String spriteId) {
+        this.spriteTitleLocation = ResourceLocation.parse(spriteId);
         return this;
     }
 
-    public SpriteTabTitle spriteTitelLocation(ResourceLocation spriteTitelLocation) {
-        this.spriteTitelLocation = spriteTitelLocation;
+    public SpriteTabTitle spriteTitleLocation(ResourceLocation spriteTitelLocation) {
+        this.spriteTitleLocation = spriteTitelLocation;
         return this;
     }
 
@@ -75,7 +75,7 @@ public class SpriteTabTitle extends CustomTabTitle<SpriteTabTitle> {
 
     @Override
     public void draw(GuiGraphics guiGraphics, Font font, Component text, int x, int y, int bgOffsetX, int bgOffsetY, int width, int additionalBgWidth, int bgHeight, int color, boolean dropShadow) {
-        if(this.spriteTitelLocation != null) {
+        if(this.spriteTitleLocation != null) {
             if(this.tabTextOrientation == ElementOrientation.CENTERED) {
                 x += (160 - this.width) / 2;
             } else if(this.tabTextOrientation == ElementOrientation.RIGHT) {
@@ -86,14 +86,14 @@ public class SpriteTabTitle extends CustomTabTitle<SpriteTabTitle> {
             y += this.offset.y();
 
             this.drawBg(guiGraphics, x, y, this.width, this.height);
-            guiGraphics.blitSprite(this.spriteTitelLocation, x, y - 1, this.width, this.height);
+            guiGraphics.blitSprite(this.spriteTitleLocation, x, y - 1, this.width, this.height);
         } else {
             super.draw(guiGraphics, font, text, x, y, bgOffsetX, bgOffsetY, width, additionalBgWidth, bgHeight, color, dropShadow);
         }
     }
 
-    public ResourceLocation getSpriteTitelLocation() {
-        return spriteTitelLocation;
+    public ResourceLocation getSpriteTitleLocation() {
+        return spriteTitleLocation;
     }
 
     public int getWidth() {

@@ -1,6 +1,6 @@
 package de.Roboter007.moderntabs.util;
 
-import de.Roboter007.moderntabs.tab.content.TabContent;
+import de.Roboter007.moderntabs.tab.content.Content;
 import de.Roboter007.moderntabs.tab.extensions.CreativeModeTabExtension;
 import de.Roboter007.moderntabs.tab.section.Section;
 import de.Roboter007.moderntabs.tab.section.SectionReloadListener;
@@ -79,8 +79,8 @@ public final class SectionUtil {
     public static List<Section> getSectionsFromTab(CreativeModeTab tab) {
         CreativeModeTabExtension tabExtension = (CreativeModeTabExtension) tab;
         if(tabExtension.moderntabs$hasCustomTabContent()) {
-            TabContent tabContent = tabExtension.moderntabs$getCustomTabContent();
-            return tabContent.getSections().stream().map(SECTION_BY_ID::get).filter(Objects::nonNull).toList();
+            Content tabContent = tabExtension.moderntabs$getCustomTabContent();
+            return tabExtension.moderntabs$getSections().stream().map(SECTION_BY_ID::get).filter(Objects::nonNull).toList();
         } else {
             return new ArrayList<>();
         }
@@ -89,7 +89,7 @@ public final class SectionUtil {
     public static List<ItemStack> getContentForSection(ResourceLocation resourceLocation) {
         Section section = SECTION_BY_ID.get(resourceLocation);
         if(section != null) {
-            return section.getContent();
+            return section.getContent().getResolvedContent();
         } else {
             return new ArrayList<>();
         }

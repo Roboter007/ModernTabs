@@ -59,13 +59,11 @@ public abstract class CreativeModeInventoryScreenMixin {
     @Inject(method = "getTooltipFromContainerItem", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/CreativeModeTabs;tabs()Ljava/util/List;"))
     private void moderntabs$getTooltipFromContainerItem(ItemStack stack, CallbackInfoReturnable<List<Component>> cir, @Local(ordinal = 1) List<Component> list1, @Local int i) {
         CreativeModeTabExtension tabExtension = (CreativeModeTabExtension) selectedTab;
-        if(tabExtension.moderntabs$hasCustomTabContent()) {
-            for(ResourceLocation sectionLocation : tabExtension.moderntabs$getCustomTabContent().getSections()) {
-                Section section = SectionUtil.get(sectionLocation);
-                if(section != null) {
-                    if (section.getContent().contains(stack) && section.getTitle().getText() != null) {
-                        list1.add(i, section.getTitle().getText().copy().withStyle(ChatFormatting.BLUE));
-                    }
+        for (ResourceLocation sectionLocation : tabExtension.moderntabs$getSections()) {
+            Section section = SectionUtil.get(sectionLocation);
+            if (section != null) {
+                if (section.getContent().getResolvedContent().contains(stack) && section.getTitle().getText() != null) {
+                    list1.add(i, section.getTitle().getText().copy().withStyle(ChatFormatting.BLUE));
                 }
             }
         }

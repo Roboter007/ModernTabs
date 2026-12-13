@@ -34,7 +34,7 @@ public class Overlay implements Decoration {
 
     @SuppressWarnings("OptionalUsedAsFieldOrParameterType")
     private static Overlay codec(ResourceLocation sprite, Optional<AnimationMode> animationMode, Optional<SimpleColor> color) {
-        return new Overlay(sprite, animationMode.orElse(null), color.orElse(null));
+        return new Overlay(sprite, animationMode.orElse(AnimationMode.NOT_ANIMATED), color.orElse(null));
     }
 
     public Overlay() {}

@@ -4,7 +4,7 @@ import de.Roboter007.moderntabs.ModernTabs;
 import de.Roboter007.moderntabs.color.ColorPresets;
 import de.Roboter007.moderntabs.color.SimpleColor;
 import de.Roboter007.moderntabs.platform.ModernTabsPlatform;
-import de.Roboter007.moderntabs.tab.content.TabContent;
+import de.Roboter007.moderntabs.tab.content.Content;
 import de.Roboter007.moderntabs.tab.searchbar.Searchbar;
 import de.Roboter007.moderntabs.tab.section.states.ElementOrientation;
 import de.Roboter007.moderntabs.tab.title.SpriteTabTitle;
@@ -38,16 +38,11 @@ public final class ExampleTab {
         SpriteTabTitle spriteTabTitel = new SpriteTabTitle()
                 .backgroundColor(new SimpleColor("#00C8B8").toComplex().darken(0.4f))
                 .textOrientation(ElementOrientation.LEFT)
-                .spriteTitelLocation(ModernTabs.path("container/creative_inventory/titel"))
+                .spriteTitleLocation(ModernTabs.path("container/creative_inventory/titel"))
                 .width(64)
                 .height(10);
 
         Searchbar searchbar = new Searchbar().orientation(ElementOrientation.RIGHT);
-
-        TabContent content = new TabContent()
-                .addSection(SECTION_BUILDING_BLOCKS)
-                .addSection(SECTION_TOOLS_AND_WEAPONS)
-                .addSection(SECTION_FOOD);
 
         /*AuraTabTitle auraTabTitel = (AuraTabTitle) new AuraTabTitle()
                 .color2(new ComplexColor("#36454F").darken(0.4f))
@@ -68,9 +63,12 @@ public final class ExampleTab {
 
         ModernTabs.TabDesign tabDesign = new ModernTabs.TabDesign()
                 .withSections()
+                .addSection(SECTION_BUILDING_BLOCKS)
+                .addSection(SECTION_TOOLS_AND_WEAPONS)
+                .addSection(SECTION_FOOD)
                 .searchbar(searchbar)
                 .iconLocation(ModernTabs.path("container/creative_inventory/icon"))
-                .tabContent(content)
+                .tabContent(new Content())
                 //.tabButton(tabButton)
                 .color(example_color)
                 .customTabTitel(spriteTabTitel);

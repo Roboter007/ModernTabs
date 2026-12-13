@@ -29,7 +29,7 @@ public class Searchbar extends TabElement<Searchbar> {
             Codec.INT.optionalFieldOf("width", 90).forGetter(Searchbar::getWidth),
             Codec.INT.optionalFieldOf("height", 12).forGetter(Searchbar::getHeight),
             Codec.INT.optionalFieldOf("editBoxWidth", 89).forGetter(Searchbar::getEditBoxWidth),
-            Codec.INT.optionalFieldOf("editBoxHeight", 9).forGetter(Searchbar::getEditBoxWidth)
+            Codec.INT.optionalFieldOf("editBoxHeight", 9).forGetter(Searchbar::getEditBoxHeight)
     ).apply(instance, Searchbar::codec));
 
     @Nullable

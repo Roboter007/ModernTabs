@@ -42,8 +42,8 @@ public class CreativeModeInventoryMixin extends EffectRenderingInventoryScreen<C
             ItemStack iconStack = tabIcon.getItemStack();
 
             if(iconStack != null) {
-                guiGraphics.renderItem(iconStack, width, height);
-                guiGraphics.renderItemDecorations(this.font, iconStack, width, height);
+                guiGraphics.renderItem(iconStack, x, y);
+                guiGraphics.renderItemDecorations(this.font, iconStack, x, y);
             }
 
             if(tabIcon.getLocation() != null) {

@@ -2,11 +2,12 @@ package de.Roboter007.moderntabs.tab.extensions;
 
 import de.Roboter007.moderntabs.tab.background.TabBackground;
 import de.Roboter007.moderntabs.tab.button.TabButton;
-import de.Roboter007.moderntabs.tab.content.TabContent;
+import de.Roboter007.moderntabs.tab.content.Content;
 import de.Roboter007.moderntabs.tab.searchbar.Searchbar;
 import de.Roboter007.moderntabs.tab.title.CustomTabTitle;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.ItemStack;
+
+import java.util.List;
 
 public interface CreativeModeTabExtension {
 
@@ -16,6 +17,9 @@ public interface CreativeModeTabExtension {
 
     void moderntabs$setAllowLessVisibleRows(boolean allowLessVisibleRows);
     boolean moderntabs$doesAllowLessVisibleRows();
+
+    void moderntabs$setOverwritingDefaultContent(boolean overwritesDefaultContent);
+    boolean moderntabs$isOverwritingDefaultContent();
 
     // tab background color
     TabBackground moderntabs$getBackground();
@@ -57,9 +61,13 @@ public interface CreativeModeTabExtension {
         return moderntabs$getCustomScroller() != null;
     }
 
+    // sections
+    List<ResourceLocation> moderntabs$getSections();
+    void moderntabs$setSections(List<ResourceLocation> sections);
+
     // tab content
-    TabContent moderntabs$getCustomTabContent();
-    void moderntabs$setCustomTabContent(TabContent tabContent);
+    Content moderntabs$getCustomTabContent();
+    void moderntabs$setCustomTabContent(Content tabContent);
     default boolean moderntabs$hasCustomTabContent() {
         return moderntabs$getCustomTabContent() != null;
     }

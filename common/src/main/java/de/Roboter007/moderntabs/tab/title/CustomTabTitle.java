@@ -1,6 +1,7 @@
 package de.Roboter007.moderntabs.tab.title;
 
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.Roboter007.moderntabs.tab.TabElement;
@@ -23,20 +24,27 @@ import java.util.Optional;
 import static de.Roboter007.moderntabs.util.CodecUtil.nullable;
 
 // uses the vanilla Minecraft text style that can be configured
-//ToDo: Rework again, as the component already supports
+//ToDo: Rework again, as the component already supports these options
 public class CustomTabTitle<T extends CustomTabTitle<?>> extends TabElement<T> {
 
     private static final MapCodec<CustomTabTitle<?>> BASE_CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
             ComponentSerialization.CODEC.optionalFieldOf("text").forGetter(nullable(CustomTabTitle::getText)),
             CodecUtil.CODEC.optionalFieldOf("offset", new Vector2i()).forGetter(TabElement::getOffset),
             StringRepresentable.fromEnum(ElementOrientation::values).optionalFieldOf("orientation", ElementOrientation.LEFT).forGetter(CustomTabTitle::getTextOrientation),
-            SimpleColor.CODEC.optionalFieldOf("backgroundColor").forGetter(nullable(CustomTabTitle::getColor)),
+            SimpleColor.CODEC.optionalFieldOf("backgroundColor").forGetter(nullable(CustomTabTitle::getBackgroundColor)),
             ResourceLocation.CODEC.optionalFieldOf("fontLocation").forGetter(nullable(CustomTabTitle::getFontLocation)),
             SimpleColor.CODEC.optionalFieldOf("color").forGetter(nullable(CustomTabTitle::getColor)),
             Codec.BOOL.optionalFieldOf("dropShadow").forGetter(nullable(CustomTabTitle::isDroppingShadow))
     ).apply(instance, CustomTabTitle::codec));
 
-    public static final Codec<CustomTabTitle<?>> CODEC = Codec.STRING.dispatch("textStyle", CustomTabTitle::getTextStyle,
+    private static DataResult<String> validate(String style) {
+        if (style.equals("custom") || style.equals("sprite") || style.equals("aura")) {
+            return DataResult.success(style);
+        }
+        return DataResult.error(() -> "Unknown textStyle '" + style + "' (-> expected: 'custom', 'sprite' or 'aura')");
+    }
+
+    public static final Codec<CustomTabTitle<?>> CODEC = Codec.STRING.validate(CustomTabTitle::validate).dispatch("textStyle", CustomTabTitle::getTextStyle,
             type -> switch (type) {
                 case "custom" -> BASE_CODEC;
                 case "sprite" -> SpriteTabTitle.CODEC;

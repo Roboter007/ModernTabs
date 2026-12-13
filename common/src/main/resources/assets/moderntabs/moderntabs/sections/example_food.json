@@ -1,39 +1,44 @@
 {
-  "content": [
-    {
-      "id": "minecraft:diamond_sword"
-    },
-    {
-      "id": "minecraft:diamond_pickaxe"
-    },
-    {
-      "id": "minecraft:diamond_axe"
-    },
-    {
-      "id": "minecraft:diamond_shovel"
-    },
-    {
-      "id": "minecraft:diamond_hoe"
-    },
-    {
-      "id": "minecraft:bow"
-    },
-    {
-      "id": "minecraft:crossbow"
-    },
-    {
-      "id": "minecraft:arrow"
-    },
-    {
-      "id": "minecraft:shield"
-    },
-    {
-      "id": "minecraft:trident"
-    },
-    {
-      "id": "minecraft:fishing_rod"
-    }
-  ],
+  "content": {
+    "items": [
+      {
+        "id": "minecraft:apple"
+      },
+      {
+        "id": "minecraft:golden_apple"
+      },
+      {
+        "id": "minecraft:enchanted_golden_apple"
+      },
+      {
+        "id": "minecraft:bread"
+      },
+      {
+        "id": "minecraft:cooked_beef"
+      },
+      {
+        "id": "minecraft:cooked_porkchop"
+      },
+      {
+        "id": "minecraft:cake"
+      },
+      {
+        "id": "minecraft:cookie"
+      },
+      {
+        "id": "minecraft:carrot"
+      },
+      {
+        "id": "minecraft:golden_carrot"
+      },
+      {
+        "id": "minecraft:melon_slice"
+      },
+      {
+        "id": "minecraft:pumpkin_pie"
+      }
+    ]
+  },
   "sectionToggle": {
     "defaultState": "collapsed",
     "orientation": "centered"

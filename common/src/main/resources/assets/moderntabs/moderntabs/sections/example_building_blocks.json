@@ -1,39 +1,44 @@
 {
-  "content": [
-    {
-      "id": "minecraft:dirt"
-    },
-    {
-      "id": "minecraft:grass_block"
-    },
-    {
-      "id": "minecraft:stone"
-    },
-    {
-      "id": "minecraft:cobblestone"
-    },
-    {
-      "id": "minecraft:oak_log"
-    },
-    {
-      "id": "minecraft:oak_planks"
-    },
-    {
-      "id": "minecraft:glass"
-    },
-    {
-      "id": "minecraft:bricks"
-    },
-    {
-      "id": "minecraft:sand"
-    },
-    {
-      "id": "minecraft:sandstone"
-    },
-    {
-      "id": "minecraft:terracotta"
-    }
-  ],
+  "content": {
+    "items": [
+      {
+        "id": "minecraft:dirt"
+      },
+      {
+        "id": "minecraft:grass_block"
+      },
+      {
+        "id": "minecraft:stone"
+      },
+      {
+        "id": "minecraft:cobblestone"
+      },
+      {
+        "id": "minecraft:oak_log"
+      },
+      {
+        "id": "minecraft:oak_planks"
+      },
+      {
+        "id": "minecraft:glass"
+      },
+      {
+        "id": "minecraft:bricks"
+      },
+      {
+        "id": "minecraft:sand"
+      },
+      {
+        "id": "minecraft:sandstone"
+      },
+      {
+        "id": "minecraft:terracotta"
+      }
+    ],
+    "tags": [
+      "#minecraft:logs"
+    ]
+  },
   "sectionToggle": {
     "defaultState": "expanded",
     "orientation": "right"

@@ -1,42 +1,13 @@
 {
-  "content": [
-    {
-      "id": "minecraft:apple"
-    },
-    {
-      "id": "minecraft:golden_apple"
-    },
-    {
-      "id": "minecraft:enchanted_golden_apple"
-    },
-    {
-      "id": "minecraft:bread"
-    },
-    {
-      "id": "minecraft:cooked_beef"
-    },
-    {
-      "id": "minecraft:cooked_porkchop"
-    },
-    {
-      "id": "minecraft:cake"
-    },
-    {
-      "id": "minecraft:cookie"
-    },
-    {
-      "id": "minecraft:carrot"
-    },
-    {
-      "id": "minecraft:golden_carrot"
-    },
-    {
-      "id": "minecraft:melon_slice"
-    },
-    {
-      "id": "minecraft:pumpkin_pie"
-    }
-  ],
+  "content": {
+    "tags": [
+      "#minecraft:swords",
+      "#minecraft:pickaxes",
+      "#minecraft:axes",
+      "#minecraft:shovels",
+      "#minecraft:hoes"
+    ]
+  },
   "sectionToggle": {
     "defaultState": "expanded",
     "orientation": "left"
