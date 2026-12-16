@@ -15,7 +15,7 @@ import static de.Roboter007.moderntabs.util.CodecUtil.nullable;
 public class TabIcon extends TabElement<TabIcon> {
 
     public static final Codec<TabIcon> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-            CodecUtil.CODEC.optionalFieldOf("offset", new Vector2i()).forGetter(TabIcon::getOffset),
+            CodecUtil.VECTOR2I_CODEC.optionalFieldOf("offset", new Vector2i()).forGetter(TabIcon::getOffset),
             ResourceLocation.CODEC.optionalFieldOf("location").forGetter(nullable(TabIcon::getLocation)),
             ItemStack.CODEC.optionalFieldOf("itemStack").forGetter(nullable(TabIcon::getItemStack)),
             Codec.INT.optionalFieldOf("width", 16).forGetter(TabIcon::getWidth),

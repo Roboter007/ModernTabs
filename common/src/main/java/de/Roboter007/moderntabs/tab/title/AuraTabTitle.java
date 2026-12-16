@@ -27,7 +27,7 @@ public class AuraTabTitle extends CustomTabTitle<AuraTabTitle> {
 
     public static final MapCodec<AuraTabTitle> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
             ComponentSerialization.CODEC.optionalFieldOf("text").forGetter(nullable(CustomTabTitle::getText)),
-            CodecUtil.CODEC.optionalFieldOf("offset", new Vector2i()).forGetter(AuraTabTitle::getOffset),
+            CodecUtil.VECTOR2I_CODEC.optionalFieldOf("offset", new Vector2i()).forGetter(AuraTabTitle::getOffset),
             StringRepresentable.fromEnum(ElementOrientation::values).optionalFieldOf("orientation", ElementOrientation.LEFT).forGetter(AuraTabTitle::getTextOrientation),
             SimpleColor.CODEC.optionalFieldOf("backgroundColor").forGetter(nullable(AuraTabTitle::getBackgroundColor)),
             ResourceLocation.CODEC.optionalFieldOf("fontLocation").forGetter(nullable(AuraTabTitle::getFontLocation)),

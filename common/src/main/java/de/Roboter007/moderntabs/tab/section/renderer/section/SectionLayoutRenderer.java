@@ -1,10 +1,9 @@
-package de.Roboter007.moderntabs.tab.section.renderer;
+package de.Roboter007.moderntabs.tab.section.renderer.section;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import de.Roboter007.moderntabs.ModernTabs;
 import de.Roboter007.moderntabs.color.SimpleColor;
-import de.Roboter007.moderntabs.tab.content.Content;
 import de.Roboter007.moderntabs.tab.extensions.CreativeModeTabExtension;
 import de.Roboter007.moderntabs.graphics.CustomGuiGraphics;
 import de.Roboter007.moderntabs.tab.section.decoration.Banner;
@@ -19,6 +18,7 @@ import de.Roboter007.moderntabs.util.SectionUtil;
 import de.Roboter007.moderntabs.tab.section.states.ElementOrientation;
 import de.Roboter007.moderntabs.tab.title.AuraTabTitle;
 import de.Roboter007.moderntabs.tab.title.CustomTabTitle;
+import static de.Roboter007.moderntabs.tab.section.renderer.section.SectionSearchHandler.*;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import net.minecraft.client.Minecraft;
@@ -29,14 +29,11 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.CreativeModeTab;
-import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.*;
-import java.util.function.Consumer;
-import java.util.function.ToIntFunction;
+import java.util.Set;
 
-public class SectionRenderer {
+public class SectionLayoutRenderer {
 
     private static final int BANNER_WIDTH = 162;
     private static final int BANNER_HEIGHT = 18;
@@ -49,19 +46,8 @@ public class SectionRenderer {
     public static final ResourceLocation EXTEND_BUTTON_SELECTED = ModernTabs.path("container/creative_inventory/toggle/extend_button_selected");
     public static final ResourceLocation EXTEND_BUTTON = ModernTabs.path("container/creative_inventory/toggle/extend_button");
 
-    public static final Map<CreativeModeTab, Object2IntOpenHashMap<ResourceLocation>> SECTIONS = new IdentityHashMap<>();
-    public static final Map<CreativeModeTab, Integer> TOTAL_ROWS = new IdentityHashMap<>();
-    private static final Map<CreativeModeTab, List<Section>> TAB_SECTIONS = new IdentityHashMap<>();
-    private static final Map<CreativeModeTab, Set<ResourceLocation>> SEARCH_COLLAPSED = new IdentityHashMap<>();
 
-    private SectionRenderer() {}
-
-    public static void clearTabCache(CreativeModeTab tab) {
-        SECTIONS.remove(tab);
-        TOTAL_ROWS.remove(tab);
-        TAB_SECTIONS.remove(tab);
-        SEARCH_COLLAPSED.remove(tab);
-    }
+    private SectionLayoutRenderer() {}
 
     public static void renderBanners(CreativeModeTab tab, CreativeModeInventoryScreen screen, GuiGraphics graphics, int mouseX, int mouseY) {
         Object2IntOpenHashMap<ResourceLocation> yValues = SECTIONS.get(tab);
@@ -151,6 +137,44 @@ public class SectionRenderer {
         }
     }
 
+    private static boolean isCollapsed(CreativeModeTab tab, Section section) {
+        Set<ResourceLocation> searchCollapsed = SEARCH_COLLAPSED.get(tab);
+        return searchCollapsed != null ? searchCollapsed.contains(SectionUtil.getId(section)) :  SectionUtil.sectionCollapsed(section);
+    }
+
+    public static boolean canToggle(CreativeModeTab tab, Section section) {
+        if (SectionUtil.isCollapsible(section) && !isSearching(tab)) {
+            CreativeModeTabExtension extension = (CreativeModeTabExtension) tab;
+            if (!SectionUtil.sectionCollapsed(section) && !extension.moderntabs$doesAllowLessVisibleRows()) {
+                ResourceLocation id = SectionUtil.getId(section);
+                Object2IntOpenHashMap<ResourceLocation> yValues = SECTIONS.get(tab);
+
+                if (id != null && yValues != null && yValues.containsKey(id)) {
+                    return TOTAL_ROWS.getOrDefault(tab, 0) - itemRowsOf(tab, id) >= VISIBLE_ROWS;
+                } else {
+                    return false;
+                }
+            }
+            return true;
+        } else {
+            return false;
+        }
+    }
+
+    private static int itemRowsOf(CreativeModeTab tab, ResourceLocation id) {
+        Object2IntOpenHashMap<ResourceLocation> yValues = SECTIONS.get(tab);
+        int sectionRow = yValues.getInt(id);
+
+        int nextBannerRow = TOTAL_ROWS.getOrDefault(tab, 0);
+        for (Object2IntMap.Entry<ResourceLocation> entry : yValues.object2IntEntrySet()) {
+            int row = entry.getIntValue();
+            if (row > sectionRow && row < nextBannerRow) {
+                nextBannerRow = row;
+            }
+        }
+        return nextBannerRow - sectionRow - 1;
+    }
+
     private static void renderEmptyRows(CreativeModeTab tab, GuiGraphics graphics) {
         CreativeModeTabExtension extension = (CreativeModeTabExtension) tab;
 
@@ -236,226 +260,6 @@ public class SectionRenderer {
                 graphics.setColor(1.0f, 1.0f, 1.0f, 1.0f);
             }
         }
-    }
-
-    private static int itemRowsOf(CreativeModeTab tab, ResourceLocation id) {
-        Object2IntOpenHashMap<ResourceLocation> yValues = SECTIONS.get(tab);
-        int sectionRow = yValues.getInt(id);
-
-        int nextBannerRow = TOTAL_ROWS.getOrDefault(tab, 0);
-        for (Object2IntMap.Entry<ResourceLocation> entry : yValues.object2IntEntrySet()) {
-            int row = entry.getIntValue();
-            if (row > sectionRow && row < nextBannerRow) {
-                nextBannerRow = row;
-            }
-        }
-        return nextBannerRow - sectionRow - 1;
-    }
-
-    public static boolean canToggle(CreativeModeTab tab, Section section) {
-        if (SectionUtil.isCollapsible(section) && !isSearching(tab)) {
-            CreativeModeTabExtension extension = (CreativeModeTabExtension) tab;
-            if (!SectionUtil.sectionCollapsed(section) && !extension.moderntabs$doesAllowLessVisibleRows()) {
-                ResourceLocation id = SectionUtil.getId(section);
-                Object2IntOpenHashMap<ResourceLocation> yValues = SECTIONS.get(tab);
-
-                if (id != null && yValues != null && yValues.containsKey(id)) {
-                    return TOTAL_ROWS.getOrDefault(tab, 0) - itemRowsOf(tab, id) >= VISIBLE_ROWS;
-                } else {
-                    return false;
-                }
-            }
-            return true;
-        } else {
-            return false;
-        }
-    }
-
-
-    private static boolean isCollapsed(CreativeModeTab tab, Section section) {
-        Set<ResourceLocation> searchCollapsed = SEARCH_COLLAPSED.get(tab);
-        return searchCollapsed != null ? searchCollapsed.contains(SectionUtil.getId(section)) :  SectionUtil.sectionCollapsed(section);
-    }
-
-    public static void processItems(CreativeModeTab tab, Collection<ItemStack> originalDisplayItems, Consumer<ItemStack> layoutItems, Consumer<ItemStack> contentItems, Consumer<ItemStack> searchItems) {
-        CreativeModeTabExtension tabExtension = (CreativeModeTabExtension) tab;
-
-        Object2IntOpenHashMap<ResourceLocation> yValues = new Object2IntOpenHashMap<>();
-        SECTIONS.put(tab, yValues);
-        SEARCH_COLLAPSED.remove(tab);
-
-        if(tabExtension.moderntabs$hasCustomTabContent()) {
-            Content content = tabExtension.moderntabs$getCustomTabContent();
-
-            List<ItemStack> unassigned = content.getResolvedContent();
-            if(!tabExtension.moderntabs$isOverwritingDefaultContent()) {
-                List<ItemStack> originalItems = originalDisplayItems.stream().toList();
-                if(unassigned.isEmpty()) {
-                    unassigned = originalItems;
-                } else {
-                    unassigned.addAll(originalItems);
-                }
-            }
-
-            int y = 0;
-
-            if (unassigned != null && !unassigned.isEmpty()) {
-                int count = countLeftoverItems(true, unassigned, layoutItems, contentItems, searchItems);
-                y = (count + 8) / 9;
-                padToFullRow(count, layoutItems);
-            }
-
-            List<Section> sections = SectionUtil.getSectionsFromTab(tab);
-
-            if (!sections.isEmpty()) {
-                TAB_SECTIONS.put(tab, sections);
-
-                int totalRows = layoutSections(sections, y, yValues, layoutItems, section -> countLeftoverItems(!SectionUtil.sectionCollapsed(section), section.getContent().getResolvedContent(), layoutItems, contentItems, searchItems));
-                TOTAL_ROWS.put(tab, totalRows);
-            } else {
-                TAB_SECTIONS.put(tab, List.of());
-            }
-        }
-    }
-
-    //ToDo: fix search for items in section as they don't get filtered - improve logic more && remove old SectionUtil logic & take over item tag logic to the new system
-    @Nullable
-    public static List<ItemStack> layoutSearchResults(CreativeModeTab tab, List<ItemStack> results) {
-        CreativeModeTabExtension tabExtension = (CreativeModeTabExtension) tab;
-        if(tabExtension.moderntabs$hasCustomTabContent()) {
-            Content tabContent = tabExtension.moderntabs$getCustomTabContent();
-            List<Section> sections = SectionUtil.getSectionsFromTab(tab);
-            HashMap<Section, List<ItemStack>> matches = new HashMap<>();
-
-            if(!sections.isEmpty()) {
-                for(Section section : sections) {
-                    List<ItemStack> contentMatches = new ArrayList<>();
-                    for(ItemStack stack : results) {
-                        if(section.getContent().getResolvedContent().contains(stack)) {
-                            contentMatches.add(stack);
-                        }
-                    }
-                    matches.put(section, contentMatches);
-                }
-            }
-
-            List<ItemStack> unassigned = getUnassignedItems(sections, results);
-            if(tabContent.getResolvedContent() != null) {
-                for (ItemStack stack : results) {
-                    if (tabContent.getResolvedContent().contains(stack)) {
-                        unassigned.add(stack);
-                    }
-                }
-            }
-
-            List<ItemStack> layout = new ArrayList<>();
-            Object2IntOpenHashMap<ResourceLocation> yValues = new Object2IntOpenHashMap<>();
-            Set<ResourceLocation> collapsed = new HashSet<>();
-
-            int y = 0;
-            if (!unassigned.isEmpty()) {
-                layout.addAll(unassigned);
-                y = (unassigned.size() + 8) / 9;
-                padToFullRow(unassigned.size(), layout::add);
-            }
-
-            int totalRows = layoutSections(sections, y, yValues, layout::add, section -> {
-                ResourceLocation id = SectionUtil.getId(section);
-                List<ItemStack> sectionMatches = matches.getOrDefault(section, List.of());
-
-                if (sectionMatches.isEmpty() && SectionUtil.isCollapsible(section)) {
-                    collapsed.add(id);
-                    return 0;
-                } else {
-                    layout.addAll(sectionMatches);
-                    return sectionMatches.size();
-                }
-            });
-
-            SECTIONS.put(tab, yValues);
-            TOTAL_ROWS.put(tab, totalRows);
-            SEARCH_COLLAPSED.put(tab, collapsed);
-            return layout;
-        } else {
-            return results;
-        }
-    }
-
-    private static List<ItemStack> getUnassignedItems(List<Section> sections, List<ItemStack> results) {
-        List<ItemStack> unassigned = new ArrayList<>(results);
-        if(!sections.isEmpty()) {
-            for (Section section : sections) {
-                unassigned.removeIf(stack -> section.getContent().getResolvedContent().contains(stack));
-            }
-        }
-        return unassigned;
-    }
-
-    private static int layoutSections(List<Section> sections, int startRow, Object2IntOpenHashMap<ResourceLocation> yValues, Consumer<ItemStack> layoutItems, ToIntFunction<Section> emitItems) {
-        int y = startRow;
-
-        for (int i = 0; i < 9; i++) {
-            layoutItems.accept(ItemStack.EMPTY);
-        }
-
-        for (int index = 0; index < sections.size(); index++) {
-            Section section = sections.get(index);
-            int itemCount = emitItems.applyAsInt(section);
-
-            yValues.put(SectionUtil.getId(section), y);
-            y += (itemCount + 8) / 9 + 1;
-
-            if (index != sections.size() - 1) {
-                int padding = 9 - itemCount % 9;
-                if (padding < 9) {
-                    padding += 9;
-                }
-                for (int i = 0; i < padding; i++) {
-                    layoutItems.accept(ItemStack.EMPTY);
-                }
-            }
-        }
-        return y;
-    }
-
-    private static void padToFullRow(int count, Consumer<ItemStack> layoutItems) {
-        int remainder = count % 9;
-        if (remainder != 0) {
-            for (int i = 0; i < 9 - remainder; i++) {
-                layoutItems.accept(ItemStack.EMPTY);
-            }
-        }
-    }
-
-    private static int countLeftoverItems(boolean extended, List<ItemStack> stacks, Consumer<ItemStack> layoutItems, Consumer<ItemStack> contentItems, Consumer<ItemStack> searchItems) {
-        int count = 0;
-        for (ItemStack stack : stacks) {
-            // ToDo:
-            //ItemStack transformed = SectionUtil.applyTransform(stack);
-            /*if (SectionUtil.ItemVisibility.SEARCH_ONLY.has(transformed.getItem())) {
-                searchItems.accept(transformed);
-            } else if (!SectionUtil.ItemVisibility.INVISIBLE.has(transformed.getItem())) {
-                searchItems.accept(transformed);
-                contentItems.accept(transformed);
-
-                if(extended) {
-                    layoutItems.accept(transformed);
-                    count++;
-                }
-            } */
-            searchItems.accept(stack);
-            contentItems.accept(stack);
-
-            if(extended) {
-                layoutItems.accept(stack);
-                count++;
-            }
-        }
-        return count;
-    }
-
-    private static boolean isSearching(CreativeModeTab tab) {
-        return SEARCH_COLLAPSED.containsKey(tab);
     }
 
     @Nullable

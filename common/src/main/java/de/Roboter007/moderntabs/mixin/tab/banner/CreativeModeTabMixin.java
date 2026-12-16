@@ -2,10 +2,9 @@ package de.Roboter007.moderntabs.mixin.tab.banner;
 
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-import de.Roboter007.moderntabs.ModernTabs;
 import de.Roboter007.moderntabs.tab.extensions.CreativeModeTabExtension;
 import de.Roboter007.moderntabs.tab.extensions.SectionLayoutExtension;
-import de.Roboter007.moderntabs.tab.section.renderer.SectionRenderer;
+import de.Roboter007.moderntabs.tab.section.renderer.section.SectionSearchHandler;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackLinkedSet;
@@ -44,7 +43,7 @@ public abstract class CreativeModeTabMixin implements SectionLayoutExtension {
             Collection<ItemStack> content = ItemStackLinkedSet.createTypeAndComponentsSet();
             Set<ItemStack> searchable = ItemStackLinkedSet.createTypeAndComponentsSet();
 
-            SectionRenderer.processItems((CreativeModeTab) (Object) this, this.moderntabs$sourceDisplayItems, stack -> {}, content::add, searchable::add);
+            SectionSearchHandler.processItems((CreativeModeTab) (Object) this, this.moderntabs$sourceDisplayItems, stack -> {}, content::add, searchable::add);
 
             this.displayItems = content;
             this.displayItemsSearchTab = searchable;
@@ -59,7 +58,7 @@ public abstract class CreativeModeTabMixin implements SectionLayoutExtension {
             return this.displayItems;
         } else {
             List<ItemStack> layout = new ArrayList<>();
-            SectionRenderer.processItems((CreativeModeTab) (Object) this, this.moderntabs$sourceDisplayItems, layout::add, stack -> {}, stack -> {});
+            SectionSearchHandler.processItems((CreativeModeTab) (Object) this, this.moderntabs$sourceDisplayItems, layout::add, stack -> {}, stack -> {});
             return layout;
         }
     }
@@ -77,6 +76,6 @@ public abstract class CreativeModeTabMixin implements SectionLayoutExtension {
         this.moderntabs$sourceDisplayItems = null;
         this.moderntabs$sourceDisplayItemsSearchTab = null;
 
-        SectionRenderer.clearTabCache((CreativeModeTab) (Object) this);
+        SectionSearchHandler.clearTabCache((CreativeModeTab) (Object) this);
     }
 }

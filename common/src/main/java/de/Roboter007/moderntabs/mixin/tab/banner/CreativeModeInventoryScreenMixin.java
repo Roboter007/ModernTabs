@@ -1,10 +1,9 @@
 package de.Roboter007.moderntabs.mixin.tab.banner;
 
 import com.llamalad7.mixinextras.sugar.Local;
-import de.Roboter007.moderntabs.ModernTabs;
 import de.Roboter007.moderntabs.tab.extensions.CreativeModeTabExtension;
 import de.Roboter007.moderntabs.tab.section.Section;
-import de.Roboter007.moderntabs.tab.section.renderer.SectionRenderer;
+import de.Roboter007.moderntabs.tab.section.renderer.section.SectionLayoutRenderer;
 import de.Roboter007.moderntabs.util.SectionUtil;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
@@ -40,8 +39,8 @@ public abstract class CreativeModeInventoryScreenMixin {
         final CreativeModeTabExtension tabExtension = (CreativeModeTabExtension) selectedTab;
         if (button == 0 && tabExtension.moderntabs$hasCustomSections()) {
             final AbstractContainerScreenAccessor accessor = (AbstractContainerScreenAccessor) this;
-            final Section section = SectionRenderer.findSectionAt(selectedTab, accessor.getLeftPos() + 8, accessor.getTopPos() + 17, mouseX, mouseY);
-            if (section != null && SectionRenderer.canToggle(selectedTab, section) && SectionUtil.toggleCollapsedState(section)) {
+            final Section section = SectionLayoutRenderer.findSectionAt(selectedTab, accessor.getLeftPos() + 8, accessor.getTopPos() + 17, mouseX, mouseY);
+            if (section != null && SectionLayoutRenderer.canToggle(selectedTab, section) && SectionUtil.toggleCollapsedState(section)) {
                 Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
                 this.refreshCurrentTabContents(selectedTab.getDisplayItems());
             }
@@ -52,7 +51,7 @@ public abstract class CreativeModeInventoryScreenMixin {
     private void moderntabs$render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
         CreativeModeTabExtension tabExtension = (CreativeModeTabExtension) selectedTab;
         if (tabExtension.moderntabs$hasCustomSections()) {
-            SectionRenderer.renderBanners(selectedTab, (CreativeModeInventoryScreen) (Object) this, guiGraphics, mouseX, mouseY);
+            SectionLayoutRenderer.renderBanners(selectedTab, (CreativeModeInventoryScreen) (Object) this, guiGraphics, mouseX, mouseY);
         }
     }
 

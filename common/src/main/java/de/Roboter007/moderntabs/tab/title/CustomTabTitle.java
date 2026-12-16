@@ -29,7 +29,7 @@ public class CustomTabTitle<T extends CustomTabTitle<?>> extends TabElement<T> {
 
     private static final MapCodec<CustomTabTitle<?>> BASE_CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
             ComponentSerialization.CODEC.optionalFieldOf("text").forGetter(nullable(CustomTabTitle::getText)),
-            CodecUtil.CODEC.optionalFieldOf("offset", new Vector2i()).forGetter(TabElement::getOffset),
+            CodecUtil.VECTOR2I_CODEC.optionalFieldOf("offset", new Vector2i()).forGetter(TabElement::getOffset),
             StringRepresentable.fromEnum(ElementOrientation::values).optionalFieldOf("orientation", ElementOrientation.LEFT).forGetter(CustomTabTitle::getTextOrientation),
             SimpleColor.CODEC.optionalFieldOf("backgroundColor").forGetter(nullable(CustomTabTitle::getBackgroundColor)),
             ResourceLocation.CODEC.optionalFieldOf("fontLocation").forGetter(nullable(CustomTabTitle::getFontLocation)),

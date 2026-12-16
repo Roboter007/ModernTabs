@@ -22,7 +22,7 @@ import static de.Roboter007.moderntabs.util.CodecUtil.nullable;
 public class SpriteTabTitle extends CustomTabTitle<SpriteTabTitle> {
 
     public static final MapCodec<SpriteTabTitle> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-            CodecUtil.CODEC.optionalFieldOf("offset", new Vector2i()).forGetter(SpriteTabTitle::getOffset),
+            CodecUtil.VECTOR2I_CODEC.optionalFieldOf("offset", new Vector2i()).forGetter(SpriteTabTitle::getOffset),
             StringRepresentable.fromEnum(ElementOrientation::values).optionalFieldOf("orientation", ElementOrientation.LEFT).forGetter(SpriteTabTitle::getTextOrientation),
             SimpleColor.CODEC.optionalFieldOf("backgroundColor").forGetter(nullable(SpriteTabTitle::getBackgroundColor)),
             ResourceLocation.CODEC.optionalFieldOf("spriteLocation").forGetter(nullable(SpriteTabTitle::getSpriteTitleLocation)),

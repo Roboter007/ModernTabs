@@ -1,6 +1,6 @@
 package de.Roboter007.moderntabs.mixin.tab.banner;
 
-import de.Roboter007.moderntabs.tab.section.renderer.SectionRenderer;
+import de.Roboter007.moderntabs.tab.section.renderer.section.SectionLayoutRenderer;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -16,6 +16,6 @@ public abstract class ItemPickerMenuMixin {
 
     @Inject(method = "scrollTo", at = @At("HEAD"))
     private void moderntabs$scrollTo(final float pos, final CallbackInfo ci) {
-        SectionRenderer.CURRENT_ROW = this.getRowIndexForScroll(pos);
+        SectionLayoutRenderer.CURRENT_ROW = this.getRowIndexForScroll(pos);
     }
 }

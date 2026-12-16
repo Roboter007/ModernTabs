@@ -4,7 +4,7 @@ import de.Roboter007.moderntabs.color.SimpleColor;
 import de.Roboter007.moderntabs.tab.extensions.CreativeModeTabExtension;
 import de.Roboter007.moderntabs.tab.extensions.SectionLayoutExtension;
 import de.Roboter007.moderntabs.tab.searchbar.Searchbar;
-import de.Roboter007.moderntabs.tab.section.renderer.SectionRenderer;
+import de.Roboter007.moderntabs.tab.section.renderer.section.SectionSearchHandler;
 import de.Roboter007.moderntabs.tab.section.states.ElementOrientation;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -27,7 +27,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.util.Collection;
 import java.util.List;
-import java.util.Objects;
 import java.util.Optional;
 
 @Mixin(CreativeModeInventoryScreen.class)
@@ -134,7 +133,7 @@ public abstract class CreativeModeInventoryScreenMixin extends EffectRenderingIn
         CreativeModeTabExtension tabExtension = (CreativeModeTabExtension) selectedTab;
 
         if(tabExtension.moderntabs$hasCustomSections() && tabExtension.moderntabs$hasCustomSearchbar() && !this.searchBox.getValue().isEmpty()) {
-            List<ItemStack> layout = SectionRenderer.layoutSearchResults(selectedTab, List.copyOf(this.menu.items));
+            List<ItemStack> layout = SectionSearchHandler.layoutSearchResults(selectedTab, List.copyOf(this.menu.items));
 
             if (layout != null) {
                 this.menu.items.clear();

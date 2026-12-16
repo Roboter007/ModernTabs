@@ -21,7 +21,7 @@ public class Searchbar extends TabElement<Searchbar> {
     public static final ResourceLocation DEFAULT_SEARCHBAR_LOCATION = ModernTabs.path("searchbar/default_searchbar");
 
     public static final Codec<Searchbar> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-            CodecUtil.CODEC.optionalFieldOf("offset", new Vector2i()).forGetter(Searchbar::getOffset),
+            CodecUtil.VECTOR2I_CODEC.optionalFieldOf("offset", new Vector2i()).forGetter(Searchbar::getOffset),
             ResourceLocation.CODEC.optionalFieldOf("searchbarLocation").forGetter(nullable(Searchbar::getSearchbarLocation)),
             SimpleColor.CODEC.optionalFieldOf("color").forGetter(nullable(Searchbar::getColor)),
             ResourceLocation.CODEC.optionalFieldOf("fontLocation").forGetter(nullable(Searchbar::getFontLocation)),
