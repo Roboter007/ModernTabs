@@ -55,11 +55,7 @@ public final class ExampleTab {
                 .addContent(Items.ACACIA_BOAT.getDefaultInstance())
                         .title(new CustomTabTitle<>().color(ColorPresets.AQUAMARINE));
 
-        SectionUtil.register(ModernTabs.path("test"), test);
-
-        /*SectionUtil.addItemList(SECTION_BUILDING_BLOCKS, BUILDING_BLOCKS);
-        SectionUtil.addItemList(SECTION_TOOLS_AND_WEAPONS, TOOLS_AND_WEAPONS);
-        SectionUtil.addItemList(SECTION_FOOD, FOOD); */
+        */
 
         ModernTabs.TabDesign tabDesign = new ModernTabs.TabDesign()
                 .withSections()

@@ -23,9 +23,7 @@ import java.util.*;
 
 import static de.Roboter007.moderntabs.util.CodecUtil.nullable;
 
-// ToDo: improve tab content & section logic (targeted version: v1.8.1)
-//  fix Bug with searchbar width that doesn't get reset in -> fabric <- when switching from a non default width tab to the generell search tab (targeted version: v1.8.1)
-//  improve section toggle sprites (targeted version: v1.8.1)
+// ToDo:
 //  add support for fully customizing the content of the tabs (targeted version: v1.9.0)
 //  creative mode tab editor (targeted version: v2.0.0)
 //  update to newer versions than 1.21.1 (targeted version: after v2.0.0)

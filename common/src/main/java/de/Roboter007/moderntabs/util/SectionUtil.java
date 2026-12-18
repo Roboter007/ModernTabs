@@ -79,7 +79,6 @@ public final class SectionUtil {
     public static List<Section> getSectionsFromTab(CreativeModeTab tab) {
         CreativeModeTabExtension tabExtension = (CreativeModeTabExtension) tab;
         if(tabExtension.moderntabs$hasCustomTabContent()) {
-            Content tabContent = tabExtension.moderntabs$getCustomTabContent();
             return tabExtension.moderntabs$getSections().stream().map(SECTION_BY_ID::get).filter(Objects::nonNull).toList();
         } else {
             return new ArrayList<>();

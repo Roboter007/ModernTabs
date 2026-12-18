@@ -11,8 +11,10 @@ public class CreativeModeTabMixin implements SearchbarPlatform {
     @Shadow
     @Final
     private CreativeModeTab.Type type;
+
     @Unique
     public int moderntabs$searchbarLength = 89;
+
     @Unique
     private CreativeModeTab.Type moderntabs$originalType = null;
 
@@ -44,6 +46,5 @@ public class CreativeModeTabMixin implements SearchbarPlatform {
     public int moderntabs$getSearchbarEditBoxWidth() {
         return this.moderntabs$searchbarLength;
     }
-
 
 }

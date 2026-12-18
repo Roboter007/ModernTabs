@@ -46,7 +46,6 @@ public class SectionLayoutRenderer {
     public static final ResourceLocation EXTEND_BUTTON_SELECTED = ModernTabs.path("container/creative_inventory/toggle/extend_button_selected");
     public static final ResourceLocation EXTEND_BUTTON = ModernTabs.path("container/creative_inventory/toggle/extend_button");
 
-
     private SectionLayoutRenderer() {}
 
     public static void renderBanners(CreativeModeTab tab, CreativeModeInventoryScreen screen, GuiGraphics graphics, int mouseX, int mouseY) {
@@ -137,66 +136,6 @@ public class SectionLayoutRenderer {
         }
     }
 
-    private static boolean isCollapsed(CreativeModeTab tab, Section section) {
-        Set<ResourceLocation> searchCollapsed = SEARCH_COLLAPSED.get(tab);
-        return searchCollapsed != null ? searchCollapsed.contains(SectionUtil.getId(section)) :  SectionUtil.sectionCollapsed(section);
-    }
-
-    public static boolean canToggle(CreativeModeTab tab, Section section) {
-        if (SectionUtil.isCollapsible(section) && !isSearching(tab)) {
-            CreativeModeTabExtension extension = (CreativeModeTabExtension) tab;
-            if (!SectionUtil.sectionCollapsed(section) && !extension.moderntabs$doesAllowLessVisibleRows()) {
-                ResourceLocation id = SectionUtil.getId(section);
-                Object2IntOpenHashMap<ResourceLocation> yValues = SECTIONS.get(tab);
-
-                if (id != null && yValues != null && yValues.containsKey(id)) {
-                    return TOTAL_ROWS.getOrDefault(tab, 0) - itemRowsOf(tab, id) >= VISIBLE_ROWS;
-                } else {
-                    return false;
-                }
-            }
-            return true;
-        } else {
-            return false;
-        }
-    }
-
-    private static int itemRowsOf(CreativeModeTab tab, ResourceLocation id) {
-        Object2IntOpenHashMap<ResourceLocation> yValues = SECTIONS.get(tab);
-        int sectionRow = yValues.getInt(id);
-
-        int nextBannerRow = TOTAL_ROWS.getOrDefault(tab, 0);
-        for (Object2IntMap.Entry<ResourceLocation> entry : yValues.object2IntEntrySet()) {
-            int row = entry.getIntValue();
-            if (row > sectionRow && row < nextBannerRow) {
-                nextBannerRow = row;
-            }
-        }
-        return nextBannerRow - sectionRow - 1;
-    }
-
-    private static void renderEmptyRows(CreativeModeTab tab, GuiGraphics graphics) {
-        CreativeModeTabExtension extension = (CreativeModeTabExtension) tab;
-
-        if(extension.moderntabs$hasFiller()) {
-            int totalRows = TOTAL_ROWS.getOrDefault(tab, 0);
-            int firstEmptyRow = Math.max(totalRows - CURRENT_ROW, 0);
-
-            if (extension.moderntabs$hasCustomBackground() && extension.moderntabs$getBackground().hasCustomColor()) {
-                SimpleColor color = extension.moderntabs$getBackground().getColor();
-                graphics.setColor(color.normalizedRed(), color.normalizedGreen(), color.normalizedBlue(), color.normalizedAlpha());
-            }
-
-            for (int row = firstEmptyRow; row < VISIBLE_ROWS; row++) {
-                graphics.blitSprite(extension.moderntabs$getFiller(), 0, row * BANNER_HEIGHT, BANNER_WIDTH, BANNER_HEIGHT);
-            }
-
-            if (extension.moderntabs$hasCustomBackground() && extension.moderntabs$getBackground().hasCustomColor()) {
-                graphics.setColor(1.0f, 1.0f, 1.0f, 1.0f);
-            }
-        }
-    }
-
     public static void renderSectionDecoration(CreativeModeTabExtension extension, GuiGraphics graphics, boolean isHovering, Decoration decoration, int x, int y, int w, int h) {
         ResourceLocation bannerSprite = decoration.getSprite();
         CustomGuiGraphics customGraphics = (CustomGuiGraphics) graphics;
@@ -223,6 +162,37 @@ public class SectionLayoutRenderer {
             graphics.setColor(1.0f, 1.0f, 1.0f, 1.0f);
         } else if (extension.moderntabs$hasCustomBackground() && extension.moderntabs$getBackground().hasCustomColor() && decoration instanceof Overlay) {
             graphics.setColor(1.0f, 1.0f, 1.0f, 1.0f);
+        }
+    }
+
+    public static void setPlaying(ResourceLocation resourceLocation, boolean playing) {
+        TextureAtlasSprite sprite = Minecraft.getInstance().getGuiSprites().getSprite(resourceLocation);
+        SpriteContents.Ticker ticker = ((SpriteContentsExtension) sprite.contents()).moderntabs$getTicker();
+
+        if (ticker instanceof TickerExtension extension) {
+            extension.moderntabs$setPlaying(playing);
+        }
+    }
+
+    private static void renderEmptyRows(CreativeModeTab tab, GuiGraphics graphics) {
+        CreativeModeTabExtension extension = (CreativeModeTabExtension) tab;
+
+        if(extension.moderntabs$hasFiller()) {
+            int totalRows = TOTAL_ROWS.getOrDefault(tab, 0);
+            int firstEmptyRow = Math.max(totalRows - CURRENT_ROW, 0);
+
+            if (extension.moderntabs$hasCustomBackground() && extension.moderntabs$getBackground().hasCustomColor()) {
+                SimpleColor color = extension.moderntabs$getBackground().getColor();
+                graphics.setColor(color.normalizedRed(), color.normalizedGreen(), color.normalizedBlue(), color.normalizedAlpha());
+            }
+
+            for (int row = firstEmptyRow; row < VISIBLE_ROWS; row++) {
+                graphics.blitSprite(extension.moderntabs$getFiller(), 0, row * BANNER_HEIGHT, BANNER_WIDTH, BANNER_HEIGHT);
+            }
+
+            if (extension.moderntabs$hasCustomBackground() && extension.moderntabs$getBackground().hasCustomColor()) {
+                graphics.setColor(1.0f, 1.0f, 1.0f, 1.0f);
+            }
         }
     }
 
@@ -262,6 +232,44 @@ public class SectionLayoutRenderer {
         }
     }
 
+    private static boolean isCollapsed(CreativeModeTab tab, Section section) {
+        Set<ResourceLocation> searchCollapsed = SEARCH_COLLAPSED.get(tab);
+        return searchCollapsed != null ? searchCollapsed.contains(SectionUtil.getId(section)) :  SectionUtil.sectionCollapsed(section);
+    }
+
+    public static boolean canToggle(CreativeModeTab tab, Section section) {
+        if (SectionUtil.isCollapsible(section) && !isSearching(tab)) {
+            CreativeModeTabExtension extension = (CreativeModeTabExtension) tab;
+            if (!SectionUtil.sectionCollapsed(section) && !extension.moderntabs$doesAllowLessVisibleRows()) {
+                ResourceLocation id = SectionUtil.getId(section);
+                Object2IntOpenHashMap<ResourceLocation> yValues = SECTIONS.get(tab);
+
+                if (id != null && yValues != null && yValues.containsKey(id)) {
+                    return TOTAL_ROWS.getOrDefault(tab, 0) - itemRowsOf(tab, id) >= VISIBLE_ROWS;
+                } else {
+                    return false;
+                }
+            }
+            return true;
+        } else {
+            return false;
+        }
+    }
+
+    private static int itemRowsOf(CreativeModeTab tab, ResourceLocation id) {
+        Object2IntOpenHashMap<ResourceLocation> yValues = SECTIONS.get(tab);
+        int sectionRow = yValues.getInt(id);
+
+        int nextBannerRow = TOTAL_ROWS.getOrDefault(tab, 0);
+        for (Object2IntMap.Entry<ResourceLocation> entry : yValues.object2IntEntrySet()) {
+            int row = entry.getIntValue();
+            if (row > sectionRow && row < nextBannerRow) {
+                nextBannerRow = row;
+            }
+        }
+        return nextBannerRow - sectionRow - 1;
+    }
+
     @Nullable
     public static Section findSectionAt(CreativeModeTab tab, int left, int top, double mouseX, double mouseY) {
         Object2IntOpenHashMap<ResourceLocation> yValues = SECTIONS.get(tab);
@@ -275,14 +283,5 @@ public class SectionLayoutRenderer {
             }
         }
         return null;
-    }
-
-    public static void setPlaying(ResourceLocation resourceLocation, boolean playing) {
-        TextureAtlasSprite sprite = Minecraft.getInstance().getGuiSprites().getSprite(resourceLocation);
-        SpriteContents.Ticker ticker = ((SpriteContentsExtension) sprite.contents()).moderntabs$getTicker();
-
-        if (ticker instanceof TickerExtension extension) {
-            extension.moderntabs$setPlaying(playing);
-        }
     }
 }

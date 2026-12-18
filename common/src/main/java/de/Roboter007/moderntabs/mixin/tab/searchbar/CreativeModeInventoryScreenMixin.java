@@ -20,6 +20,7 @@ import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.Redirect;
@@ -40,6 +41,11 @@ public abstract class CreativeModeInventoryScreenMixin extends EffectRenderingIn
 
     public CreativeModeInventoryScreenMixin(CreativeModeInventoryScreen.ItemPickerMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
+    }
+
+    @Unique
+    private void moderntabs$setDefaultFont() {
+        this.searchBox.setFormatter((text, start) -> FormattedCharSequence.forward(text, Style.EMPTY.withFont(Minecraft.DEFAULT_FONT)));
     }
 
     @Inject(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/inventory/EffectRenderingInventoryScreen;render(Lnet/minecraft/client/gui/GuiGraphics;IIF)V", shift = At.Shift.AFTER))
@@ -103,11 +109,16 @@ public abstract class CreativeModeInventoryScreenMixin extends EffectRenderingIn
             } else {
                 x = this.leftPos + 172 - searchbar.getEditBoxWidth();
             }
-
             this.searchBox.setX(x);
-            if (searchbar.getFontLocation() != null) {
-                this.searchBox.setFormatter((text, start) -> FormattedCharSequence.forward(text, Style.EMPTY.withFont(searchbar.getFontLocation())));
+
+            ResourceLocation fontLocation = searchbar.getFontLocation();
+            if (fontLocation != null) {
+                this.searchBox.setFormatter((text, start) -> FormattedCharSequence.forward(text, Style.EMPTY.withFont(fontLocation)));
+            } else {
+                this.moderntabs$setDefaultFont();
             }
+        } else {
+            moderntabs$setDefaultFont();
         }
     }
 

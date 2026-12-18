@@ -19,13 +19,11 @@ public class SectionSearchHandler {
 
     public static final Map<CreativeModeTab, Object2IntOpenHashMap<ResourceLocation>> SECTIONS = new IdentityHashMap<>();
     public static final Map<CreativeModeTab, Integer> TOTAL_ROWS = new IdentityHashMap<>();
-    //private static final Map<CreativeModeTab, List<Section>> TAB_SECTIONS = new IdentityHashMap<>();
     protected static final Map<CreativeModeTab, Set<ResourceLocation>> SEARCH_COLLAPSED = new IdentityHashMap<>();
 
     public static void clearTabCache(CreativeModeTab tab) {
         SECTIONS.remove(tab);
         TOTAL_ROWS.remove(tab);
-        //TAB_SECTIONS.remove(tab);
         SEARCH_COLLAPSED.remove(tab);
     }
 
@@ -60,13 +58,9 @@ public class SectionSearchHandler {
             List<Section> sections = SectionUtil.getSectionsFromTab(tab);
 
             if (!sections.isEmpty()) {
-                //TAB_SECTIONS.put(tab, sections);
-
                 int totalRows = layoutSections(sections, y, yValues, layoutItems, section -> countLeftoverItems(!SectionUtil.sectionCollapsed(section), content, section.getContent().getResolvedContent(), layoutItems, contentItems, searchItems));
                 TOTAL_ROWS.put(tab, totalRows);
-            } /*else {
-                TAB_SECTIONS.put(tab, List.of());
-            } */
+            }
         }
     }
 

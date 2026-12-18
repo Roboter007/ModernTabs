@@ -45,6 +45,10 @@ public abstract class CreativeModeInventoryScreenMixin extends EffectRenderingIn
 
         if(tabExtension.moderntabs$hasCustomSearchbar()) {
             this.searchBox.setWidth(tabExtension.moderntabs$getCustomSearchbar().getEditBoxWidth());
+        } else {
+            // resets the width if not custom searchbar is present
+            this.searchBox.setX(this.leftPos + 82);
+            this.searchBox.setWidth(80);
         }
     }
 
