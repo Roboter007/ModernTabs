@@ -24,7 +24,8 @@ import java.util.*;
 import static de.Roboter007.moderntabs.util.CodecUtil.nullable;
 
 // ToDo:
-//  add support for fully customizing the content of the tabs (targeted version: v1.9.0)
+//  change searchbar logic for: editBoxWidth/editBoxHeight and the normal width/height -> add support for custom positioning for the editBox (targeted version: v1.8.2)
+//  improve support for fully customizing the content of the tabs (targeted version: v1.8.2.../v1.9.0)
 //  creative mode tab editor (targeted version: v2.0.0)
 //  update to newer versions than 1.21.1 (targeted version: after v2.0.0)
 //  expand the banner system to EMI/JEI (targeted version: after v2.0.0)
