@@ -1,11 +1,13 @@
 package de.Roboter007.moderntabs.mixin.tab.searchbar;
 
+import de.Roboter007.moderntabs.ModernTabs;
 import de.Roboter007.moderntabs.color.SimpleColor;
 import de.Roboter007.moderntabs.tab.extensions.CreativeModeTabExtension;
 import de.Roboter007.moderntabs.tab.extensions.SectionLayoutExtension;
 import de.Roboter007.moderntabs.tab.searchbar.Searchbar;
 import de.Roboter007.moderntabs.tab.section.renderer.section.SectionSearchHandler;
 import de.Roboter007.moderntabs.tab.section.states.ElementOrientation;
+import de.Roboter007.moderntabs.util.AnimationUtil;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
@@ -51,20 +53,16 @@ public abstract class CreativeModeInventoryScreenMixin extends EffectRenderingIn
     @Inject(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/inventory/EffectRenderingInventoryScreen;render(Lnet/minecraft/client/gui/GuiGraphics;IIF)V", shift = At.Shift.AFTER))
     private void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
         CreativeModeTabExtension tabExtension = (CreativeModeTabExtension) selectedTab;
-        Searchbar searchbar = tabExtension.moderntabs$getCustomSearchbar();
 
         if (tabExtension.moderntabs$hasCustomSearchbar()) {
-            ResourceLocation searchbarLocation = searchbar.getSearchbarLocation();
+            SimpleColor color = tabExtension.moderntabs$getColor();
+            Searchbar searchbar = tabExtension.moderntabs$getCustomSearchbar();
 
-            //ToDo: better solution
-            SimpleColor backgroundColor;
-            if(tabExtension.moderntabs$hasCustomBackground()) {
-                backgroundColor = tabExtension.moderntabs$getBackground().getColor();
-            } else {
-                backgroundColor = null;
+            ResourceLocation searchbarLocation = searchbar.getSpriteLocation();
+            SimpleColor searchbarColor = searchbar.getColor();
+            if(searchbarColor != null) {
+                color = searchbarColor;
             }
-
-            SimpleColor color = Optional.ofNullable(searchbar.getColor()).orElse(backgroundColor);
 
             if (color != null) {
                 guiGraphics.setColor(color.normalizedRed(), color.normalizedGreen(), color.normalizedBlue(), color.normalizedAlpha());
@@ -83,6 +81,9 @@ public abstract class CreativeModeInventoryScreenMixin extends EffectRenderingIn
 
             x = x + searchbar.getOffset().x();
             y = y + searchbar.getOffset().y();
+
+            boolean isHovering = mouseX >= x && mouseX <= x + width && mouseY >= y && mouseY <= y + height;
+            AnimationUtil.handleAnimatableSprites(searchbarLocation, searchbar.getAnimationMode(), isHovering);
 
             guiGraphics.blitSprite(searchbarLocation, x, y, searchbar.getWidth(), searchbar.getHeight());
 

@@ -14,27 +14,24 @@ public final class ColorUtil {
 
     public static DataResult<Integer> parse(String value) {
         String hex = value.startsWith("#") ? value.substring(1) : value;
-        try {
-            if (hex.length() == 6) {
-                return DataResult.success(0xFF000000 | (int) Long.parseLong(hex, 16));
-            }
-            if (hex.length() == 8) {
-                return DataResult.success((int) Long.parseLong(hex, 16));
-            }
-        } catch (NumberFormatException ignored) {
+
+        if (hex.matches("[0-9a-fA-F]{6}")) {
+            return DataResult.success(0xFF000000 | (int) Long.parseLong(hex, 16));
+        } else if (hex.matches("[0-9a-fA-F]{8}")) {
+            return DataResult.success((int) Long.parseLong(hex, 16));
         }
         return DataResult.error(() -> "Expected a '#RRGGBB' or '#AARRGGBB' color, got '" + value + "'");
     }
 
     public static DataResult<Integer> parseOrPreset(String colorCode) {
         String hex = colorCode.startsWith("#") ? colorCode.substring(1) : colorCode;
-        if (hex.length() == 6) {
+        if (hex.matches("[0-9a-fA-F]{6}")) {
             return DataResult.success(0xFF000000 | (int) Long.parseLong(hex, 16));
-        } else if (hex.length() == 8) {
+        } else if (hex.matches("[0-9a-fA-F]{8}")) {
             return DataResult.success((int) Long.parseLong(hex, 16));
         }
 
-        SimpleColor color = ColorPresets.COLOR_PRESETS.get(colorCode);
+        SimpleColor color = ColorPresets.byName(colorCode);
         if(color != null) {
             return DataResult.success(color.argbColor());
         } else {

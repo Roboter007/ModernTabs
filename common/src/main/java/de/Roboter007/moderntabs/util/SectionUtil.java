@@ -1,6 +1,5 @@
 package de.Roboter007.moderntabs.util;
 
-import de.Roboter007.moderntabs.tab.content.Content;
 import de.Roboter007.moderntabs.tab.extensions.CreativeModeTabExtension;
 import de.Roboter007.moderntabs.tab.section.Section;
 import de.Roboter007.moderntabs.tab.section.SectionReloadListener;
@@ -77,12 +76,11 @@ public final class SectionUtil {
     }
 
     public static List<Section> getSectionsFromTab(CreativeModeTab tab) {
-        CreativeModeTabExtension tabExtension = (CreativeModeTabExtension) tab;
-        if(tabExtension.moderntabs$hasCustomTabContent()) {
-            return tabExtension.moderntabs$getSections().stream().map(SECTION_BY_ID::get).filter(Objects::nonNull).toList();
-        } else {
-            return new ArrayList<>();
+        List<ResourceLocation> sectionIds = ((CreativeModeTabExtension) tab).moderntabs$getSections();
+        if(sectionIds != null && !sectionIds.isEmpty()) {
+            return sectionIds.stream().map(SECTION_BY_ID::get).filter(Objects::nonNull).toList();
         }
+        return new ArrayList<>();
     }
 
     public static List<ItemStack> getContentForSection(ResourceLocation resourceLocation) {
@@ -92,6 +90,15 @@ public final class SectionUtil {
         } else {
             return new ArrayList<>();
         }
+    }
+
+    public static boolean contains(Section section, ItemStack stack) {
+        for (ItemStack candidate : section.getContent().getResolvedContent()) {
+            if (ItemStack.isSameItemSameComponents(candidate, stack)) {
+                return true;
+                }
+            }
+        return false;
     }
 
     public static void reload(Map<ResourceLocation, Section> newEntries) {

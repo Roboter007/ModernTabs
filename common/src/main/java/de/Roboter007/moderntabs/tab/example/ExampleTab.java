@@ -5,6 +5,7 @@ import de.Roboter007.moderntabs.color.ColorPresets;
 import de.Roboter007.moderntabs.color.SimpleColor;
 import de.Roboter007.moderntabs.platform.ModernTabsPlatform;
 import de.Roboter007.moderntabs.tab.content.Content;
+import de.Roboter007.moderntabs.tab.scrollbar.Scrollbar;
 import de.Roboter007.moderntabs.tab.searchbar.Searchbar;
 import de.Roboter007.moderntabs.tab.section.states.ElementOrientation;
 import de.Roboter007.moderntabs.tab.title.SpriteTabTitle;
@@ -42,8 +43,10 @@ public final class ExampleTab {
                 .width(64)
                 .height(10);
 
-        Searchbar searchbar = new Searchbar().orientation(ElementOrientation.RIGHT);
+        Searchbar searchbar = new Searchbar()
+                .orientation(ElementOrientation.RIGHT);
 
+        Scrollbar scrollbar = new Scrollbar();
         /*AuraTabTitle auraTabTitel = (AuraTabTitle) new AuraTabTitle()
                 .color2(new ComplexColor("#36454F").darken(0.4f))
                 .color(new ComplexColor("#36454F"))
@@ -58,15 +61,16 @@ public final class ExampleTab {
         */
 
         ModernTabs.TabDesign tabDesign = new ModernTabs.TabDesign()
+                .color(example_color)
                 .withSections()
                 .addSection(SECTION_BUILDING_BLOCKS)
                 .addSection(SECTION_TOOLS_AND_WEAPONS)
                 .addSection(SECTION_FOOD)
                 .searchbar(searchbar)
+                .scrollbar(scrollbar)
                 .iconLocation(ModernTabs.path("container/creative_inventory/icon"))
                 .tabContent(new Content())
                 //.tabButton(tabButton)
-                .color(example_color)
                 .customTabTitel(spriteTabTitel);
 
         ModernTabs.configureTab(TAB, tabDesign);

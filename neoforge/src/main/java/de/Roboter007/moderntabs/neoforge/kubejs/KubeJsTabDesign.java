@@ -12,9 +12,4 @@ public class KubeJsTabDesign extends ModernTabs.TabDesign {
     public ModernTabs.TabDesign iconLocation(String tabIconId) {
         return this.iconLocation(ResourceLocation.parse(tabIconId));
     }
-
-    public ModernTabs.TabDesign scrollerLocation(String tabScrollerId) {
-        return this.scrollerLocation(ResourceLocation.parse(tabScrollerId));
-    }
-
 }

@@ -31,8 +31,6 @@ public class Content {
     private HashMap<ResourceLocation, ItemVisibility> itemVisibilityMap = new HashMap<>();
     //private Map<Item, Function<Item, ItemStack>> itemTransforms = new HashMap<>();
 
-    private List<ItemStack> resolvedContent = null;
-
     public Content(List<ItemStack> items, List<TagKey<Item>> tags, HashMap<ResourceLocation, ItemVisibility> itemVisibility) {
         this.itemContent = items;
         this.tags = tags;
@@ -49,7 +47,6 @@ public class Content {
 
     public Content addTag(TagKey<Item> tag) {
         this.tags.add(tag);
-        this.resolvedContent = null;
         return this;
     }
 
@@ -59,7 +56,7 @@ public class Content {
     }
 
     public Content removeItem(ItemStack stack) {
-        this.itemContent.remove(stack);
+        this.itemContent.removeIf(existing -> ItemStack.isSameItemSameComponents(existing, stack));
         return this;
     }
 
@@ -88,13 +85,14 @@ public class Content {
         return itemVisibilityMap;
     }
 
-    public List<ItemStack> refreshResolvedContent() {
+    public List<ItemStack> getResolvedContent() {
         List<ItemStack> resolved;
         if (this.tags.isEmpty()) {
             resolved = this.itemContent;
         } else {
             Set<ItemStack> unique = ItemStackLinkedSet.createTypeAndComponentsSet();
             unique.addAll(this.itemContent);
+
             for (TagKey<Item> tag : this.tags) {
                 BuiltInRegistries.ITEM.getTag(tag).ifPresent(items -> {
                     for (Holder<Item> holder : items) {
@@ -104,13 +102,7 @@ public class Content {
             }
             resolved = new ArrayList<>(unique);
         }
-        this.resolvedContent = resolved;
         return resolved;
-    }
-
-    public List<ItemStack> getResolvedContent() {
-        List<ItemStack> cached = this.resolvedContent;
-        return cached != null ? cached : this.refreshResolvedContent();
     }
 
     /*public static void setStackTransform(ItemLike item, Function<Item, ItemStack> transform) {

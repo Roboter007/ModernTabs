@@ -1,8 +1,10 @@
 package de.Roboter007.moderntabs.tab.extensions;
 
+import de.Roboter007.moderntabs.color.SimpleColor;
 import de.Roboter007.moderntabs.tab.background.TabBackground;
 import de.Roboter007.moderntabs.tab.button.TabButton;
 import de.Roboter007.moderntabs.tab.content.Content;
+import de.Roboter007.moderntabs.tab.scrollbar.Scrollbar;
 import de.Roboter007.moderntabs.tab.searchbar.Searchbar;
 import de.Roboter007.moderntabs.tab.title.CustomTabTitle;
 import net.minecraft.resources.ResourceLocation;
@@ -21,7 +23,12 @@ public interface CreativeModeTabExtension {
     void moderntabs$setOverwritingDefaultContent(boolean overwritesDefaultContent);
     boolean moderntabs$isOverwritingDefaultContent();
 
-    // tab background color
+    // tab color
+    SimpleColor moderntabs$getColor();
+    void moderntabs$setColor(SimpleColor color);
+    default boolean moderntabs$hasCustomColor() { return moderntabs$getColor() != null;}
+
+    // tab background
     TabBackground moderntabs$getBackground();
     void moderntabs$setBackground(TabBackground background);
     default boolean moderntabs$hasCustomBackground() {
@@ -55,10 +62,10 @@ public interface CreativeModeTabExtension {
     }
 
     // scrollbar
-    ResourceLocation moderntabs$getCustomScroller();
-    void moderntabs$setCustomScroller(ResourceLocation scrollerLocation);
-    default boolean moderntabs$hasCustomScroller() {
-        return moderntabs$getCustomScroller() != null;
+    Scrollbar moderntabs$getScrollbar();
+    void moderntabs$setScrollbar(Scrollbar scrollerLocation);
+    default boolean moderntabs$hasCustomScrollbar() {
+        return moderntabs$getScrollbar() != null;
     }
 
     // sections

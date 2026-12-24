@@ -1,5 +1,7 @@
 package de.Roboter007.moderntabs.color;
 
+import org.jetbrains.annotations.Nullable;
+
 import java.util.HashMap;
 
 public class ColorPresets {
@@ -170,5 +172,11 @@ public class ColorPresets {
             COLOR_PRESETS.put(alternativeName, color);
         }
         return color;
+    }
+
+    @Nullable
+    public static SimpleColor byName(String name) {
+        // replace some characters if needed
+        return COLOR_PRESETS.get(name.strip().toLowerCase().replace(' ', '_').replace('-', '_'));
     }
 }

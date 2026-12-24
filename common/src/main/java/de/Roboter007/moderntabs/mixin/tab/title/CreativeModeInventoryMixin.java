@@ -1,5 +1,6 @@
 package de.Roboter007.moderntabs.mixin.tab.title;
 
+import com.llamalad7.mixinextras.sugar.Local;
 import de.Roboter007.moderntabs.color.SimpleColor;
 import de.Roboter007.moderntabs.tab.extensions.CreativeModeTabExtension;
 import de.Roboter007.moderntabs.tab.section.renderer.TextRenderer;
@@ -36,11 +37,11 @@ public class CreativeModeInventoryMixin extends EffectRenderingInventoryScreen<C
     }
 
     @Redirect(method = "renderLabels", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphics;drawString(Lnet/minecraft/client/gui/Font;Lnet/minecraft/network/chat/Component;IIIZ)I"))
-    protected int renderLabels(GuiGraphics guiGraphics, Font font, Component text, int x, int y, int color, boolean dropShadow) {
+    protected int renderLabels(GuiGraphics guiGraphics, Font font, Component text, int x, int y, int color, boolean dropShadow, @Local(argsOnly = true, ordinal = 0) int mouseX, @Local(argsOnly = true, ordinal = 1) int mouseY) {
         CreativeModeTabExtension creativeModeTabExtension = (CreativeModeTabExtension) selectedTab;
         if(creativeModeTabExtension.moderntabs$hasCustomTabTitelRendering()) {
             CustomTabTitle<?> customTabTitel = creativeModeTabExtension.moderntabs$getCustomTabTitel();
-            customTabTitel.draw(guiGraphics, font, text, x + 2, y, -2, -2, 160, 2, 12, color, dropShadow);
+            customTabTitel.draw(guiGraphics, font, text, x + 2, y, -2, -2, 160, 2, 12, color, dropShadow, mouseX, mouseY);
         } else {
             guiGraphics.drawString(this.font, text, x, y, color, dropShadow);
         }

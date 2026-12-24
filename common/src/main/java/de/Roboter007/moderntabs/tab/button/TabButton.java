@@ -4,8 +4,12 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import de.Roboter007.moderntabs.ModernTabs;
 import de.Roboter007.moderntabs.color.SimpleColor;
+import de.Roboter007.moderntabs.tab.AnimatableTabElement;
+import de.Roboter007.moderntabs.tab.background.TabBackground;
 import de.Roboter007.moderntabs.tab.icon.TabIcon;
+import de.Roboter007.moderntabs.tab.section.states.AnimationMode;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.item.CreativeModeTab;
 import org.jetbrains.annotations.NotNull;
 
@@ -18,23 +22,27 @@ public class TabButton {
     public static final Codec<TabButton> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             ResourceLocation.CODEC.optionalFieldOf("spritesLocation").forGetter(nullable(TabButton::getSpritesLocation)),
             SimpleColor.CODEC.optionalFieldOf("color").forGetter(nullable(TabButton::getColor)),
+            StringRepresentable.fromEnum(AnimationMode::values).optionalFieldOf("animation_mode", AnimationMode.NOT_ANIMATED).forGetter(TabButton::getAnimationMode),
             TabIcon.CODEC.optionalFieldOf("icon").forGetter(nullable(TabButton::getIcon))
     ).apply(instance, TabButton::codec));
 
     private ResourceLocation spritesLocation = null;
     private SimpleColor color = null;
+    private AnimationMode animationMode = AnimationMode.NOT_ANIMATED;
+
     private TabIcon icon = null;
 
     private TabButtonSprite[] tabButtonSprites = null;
 
     @SuppressWarnings("OptionalUsedAsFieldOrParameterType")
-    private static TabButton codec(Optional<ResourceLocation> spritesLocation, Optional<SimpleColor> color, Optional<TabIcon> icon) {
-        return new TabButton(spritesLocation.orElse(null), color.orElse(null), icon.orElse(null));
+    private static TabButton codec(Optional<ResourceLocation> spritesLocation, Optional<SimpleColor> color, AnimationMode animationMode, Optional<TabIcon> icon) {
+        return new TabButton(spritesLocation.orElse(null), color.orElse(null), animationMode, icon.orElse(null));
     }
 
-    public TabButton(ResourceLocation spritesLocation, SimpleColor color, TabIcon icon) {
+    public TabButton(ResourceLocation spritesLocation, SimpleColor color, AnimationMode animationMode, TabIcon icon) {
         this.spritesLocation = spritesLocation;
         this.color = color;
+        this.animationMode = animationMode;
         this.icon = icon;
         updateTabButtonStates();
     }
@@ -54,6 +62,11 @@ public class TabButton {
         return this;
     }
 
+    public TabButton animationMode(AnimationMode animationMode) {
+        this.animationMode = animationMode;
+        return this;
+    }
+
     public TabButton icon(TabIcon icon) {
         this.icon = icon;
         return this;
@@ -65,6 +78,10 @@ public class TabButton {
 
     public SimpleColor getColor() {
         return color;
+    }
+
+    public AnimationMode getAnimationMode() {
+        return animationMode;
     }
 
     public TabIcon getIcon() {

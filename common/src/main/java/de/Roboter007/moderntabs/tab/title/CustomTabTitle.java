@@ -115,7 +115,7 @@ public class CustomTabTitle<T extends CustomTabTitle<?>> extends TabElement<T> {
     }
 
 
-    public void draw(GuiGraphics guiGraphics, Font font, Component text, int x, int y, int bgOffsetX, int bgOffsetY, int width, int additionalBgWidth, int bgHeight, int color, boolean dropShadow) {
+    public void draw(GuiGraphics guiGraphics, Font font, Component text, int x, int y, int bgOffsetX, int bgOffsetY, int width, int additionalBgWidth, int bgHeight, int color, boolean dropShadow, int mouseX, int mouseY) {
         Component title = Objects.requireNonNullElse(this.text, text);
         int textWidth = font.width(title);
 

@@ -1,13 +1,18 @@
 package de.Roboter007.moderntabs.mixin.tab.icon;
 
 import com.llamalad7.mixinextras.sugar.Local;
+import com.mojang.blaze3d.platform.Window;
 import de.Roboter007.moderntabs.ModernTabs;
 import de.Roboter007.moderntabs.tab.extensions.CreativeModeTabExtension;
 import de.Roboter007.moderntabs.tab.icon.TabIcon;
+import de.Roboter007.moderntabs.util.AnimationUtil;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.gui.screens.inventory.EffectRenderingInventoryScreen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
@@ -30,8 +35,10 @@ public class CreativeModeInventoryMixin extends EffectRenderingInventoryScreen<C
     @Inject(method = "renderTabButton", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/CreativeModeTab;getIconItem()Lnet/minecraft/world/item/ItemStack;", shift = At.Shift.AFTER), cancellable = true)
     public void renderTabButton(GuiGraphics guiGraphics, CreativeModeTab creativeModeTab, CallbackInfo ci, @Local(name = "k") int k, @Local(name = "j") int j) {
         CreativeModeTabExtension tabExtension = (CreativeModeTabExtension) creativeModeTab;
+
         if(tabExtension.moderntabs$hasCustomTabButton() && tabExtension.moderntabs$getCustomTabButton().hasCustomIcon()) {
             TabIcon tabIcon = tabExtension.moderntabs$getCustomTabButton().getIcon();
+            ResourceLocation spriteLocation = tabIcon.getSpriteLocation();
 
             int x = j + tabIcon.getOffset().x();
             int y = k + tabIcon.getOffset().y();
@@ -46,8 +53,17 @@ public class CreativeModeInventoryMixin extends EffectRenderingInventoryScreen<C
                 guiGraphics.renderItemDecorations(this.font, iconStack, x, y);
             }
 
-            if(tabIcon.getLocation() != null) {
-                guiGraphics.blitSprite(tabIcon.getLocation(), x, y, width, height);
+            if(spriteLocation != null) {
+                Minecraft minecraft = Minecraft.getInstance();
+                Window window = minecraft.getWindow();
+
+                int mouseX = Mth.floor(minecraft.mouseHandler.xpos() * window.getGuiScaledWidth() / window.getScreenWidth());
+                int mouseY = Mth.floor(minecraft.mouseHandler.ypos() * window.getGuiScaledHeight() / window.getScreenHeight());
+
+                boolean isHovering = mouseX >= x && mouseX <= x + width && mouseY >= y && mouseY <= y + height;
+                AnimationUtil.handleAnimatableSprites(spriteLocation, tabIcon.getAnimationMode(), isHovering);
+
+                guiGraphics.blitSprite(spriteLocation, x, y, width, height);
             }
 
             guiGraphics.pose().popPose();

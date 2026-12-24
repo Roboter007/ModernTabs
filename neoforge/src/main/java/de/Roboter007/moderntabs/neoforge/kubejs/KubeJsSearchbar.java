@@ -5,8 +5,8 @@ import net.minecraft.resources.ResourceLocation;
 
 public class KubeJsSearchbar extends Searchbar {
 
-    public Searchbar searchbarLocation(String searchbarId) {
-        return this.searchbarLocation(ResourceLocation.parse(searchbarId));
+    public Searchbar spriteLocation(String searchbarId) {
+        return this.spriteLocation(ResourceLocation.parse(searchbarId));
     }
 
     public Searchbar font(String fontId) {

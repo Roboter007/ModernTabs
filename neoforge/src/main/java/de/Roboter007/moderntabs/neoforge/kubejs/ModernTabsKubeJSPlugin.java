@@ -31,10 +31,11 @@ public class ModernTabsKubeJSPlugin implements KubeJSPlugin {
         bindings.add("TabButton", KubeJsTabButton.class);
         bindings.add("TabIcon", KubeJsTabIcon.class);
         bindings.add("Searchbar", KubeJsSearchbar.class);
+        bindings.add("Scrollbar", KubeJsScrollbar.class);
         bindings.add("Banner", KubeJsBanner.class);
         bindings.add("Overlay", KubeJsOverlay.class);
         bindings.add("AnimationMode", AnimationMode.class);
         bindings.add("Section", Section.class);
-        bindings.add("TabContent", KubeJsTabContent.class);
+        bindings.add("Content", KubeJsTabContent.class);
     }
 }

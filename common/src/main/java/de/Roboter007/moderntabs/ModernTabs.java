@@ -10,6 +10,7 @@ import de.Roboter007.moderntabs.tab.designs.TabDesignReloadListener;
 import de.Roboter007.moderntabs.tab.extensions.CreativeModeTabExtension;
 import de.Roboter007.moderntabs.platform.ModernTabsPlatform;
 import de.Roboter007.moderntabs.tab.icon.TabIcon;
+import de.Roboter007.moderntabs.tab.scrollbar.Scrollbar;
 import de.Roboter007.moderntabs.tab.searchbar.Searchbar;
 import de.Roboter007.moderntabs.tab.title.CustomTabTitle;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -20,11 +21,13 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.*;
+import java.util.List;
 
 import static de.Roboter007.moderntabs.util.CodecUtil.nullable;
 
 // ToDo:
 //  change searchbar logic for: editBoxWidth/editBoxHeight and the normal width/height -> add support for custom positioning for the editBox (targeted version: v1.8.2)
+//  improve KubeJs support (targeted version: v1.8.2)
 //  improve support for fully customizing the content of the tabs (targeted version: v1.8.2.../v1.9.0)
 //  creative mode tab editor (targeted version: v2.0.0)
 //  update to newer versions than 1.21.1 (targeted version: after v2.0.0)
@@ -118,11 +121,11 @@ public class ModernTabs {
                 TabButton.CODEC.optionalFieldOf("button").forGetter(nullable(TabDesign::getTabButton)),
                 Searchbar.CODEC.optionalFieldOf("searchbar").forGetter(nullable(TabDesign::getSearchbar)),
                 CustomTabTitle.CODEC.optionalFieldOf("title").forGetter(nullable(TabDesign::getCustomTabTitel)),
+                Scrollbar.CODEC.optionalFieldOf("scrollbar").forGetter(nullable(TabDesign::getScrollbar)),
                 ResourceLocation.CODEC.optionalFieldOf("fillerLocation").forGetter(nullable(TabDesign::getFillerLocation)),
-                ResourceLocation.CODEC.optionalFieldOf("scrollerLocation").forGetter(nullable(TabDesign::getScrollerLocation)),
                 ResourceLocation.CODEC.listOf().optionalFieldOf("sections", new ArrayList<>()).forGetter(TabDesign::getSections),
                 Content.CODEC.optionalFieldOf("content").forGetter(nullable(TabDesign::getTabContent))
-        ).apply(instance, TabDesign::new));
+        ).apply(instance, TabDesign::codec));
 
         private boolean sectionsEnabled = false;
         private boolean allowLessVisibleRows = true;
@@ -133,11 +136,16 @@ public class ModernTabs {
         private Searchbar searchbar = null;
         private CustomTabTitle<?> customTabTitel = null;
         private ResourceLocation fillerLocation = DEFAULT_SPACE_FILLER;
-        private ResourceLocation scrollerLocation = null;
+        private Scrollbar scrollbar = null;
         private List<ResourceLocation> sections = new ArrayList<>();
         private Content tabContent = null;
 
-        public TabDesign(boolean sectionsEnabled, boolean allowLessVisibleRows, boolean overwritesDefaultContent, @Nullable SimpleColor color, @Nullable TabBackground background, @Nullable TabButton tabButton, @Nullable Searchbar searchbar, @Nullable CustomTabTitle<?> customTabTitel , @Nullable ResourceLocation fillerLocation, @Nullable ResourceLocation tabScrollerLocation, List<ResourceLocation> sections, @Nullable Content tabContent) {
+        @SuppressWarnings("OptionalUsedAsFieldOrParameterType")
+        private static TabDesign codec(boolean sectionsEnabled, boolean allowLessVisibleRows, boolean overwritesDefaultContent, Optional<SimpleColor> color, Optional<TabBackground> background, Optional<TabButton> tabButton, Optional<Searchbar> searchbar, Optional<CustomTabTitle<?>> customTabTitel, Optional<Scrollbar> scrollbar, Optional<ResourceLocation> fillerLocation, List<ResourceLocation> sections, Optional<Content> tabContent) {
+            return new TabDesign(sectionsEnabled, allowLessVisibleRows, overwritesDefaultContent, color.orElse(null), background.orElse(null), tabButton.orElse(null), searchbar.orElse(null), customTabTitel.orElse(null), scrollbar.orElse(null), fillerLocation.orElse(null), sections, tabContent.orElse(null));
+        }
+
+        public TabDesign(boolean sectionsEnabled, boolean allowLessVisibleRows, boolean overwritesDefaultContent, @Nullable SimpleColor color, @Nullable TabBackground background, @Nullable TabButton tabButton, @Nullable Searchbar searchbar, @Nullable CustomTabTitle<?> customTabTitel, @Nullable Scrollbar scrollbar, @Nullable ResourceLocation fillerLocation, List<ResourceLocation> sections, @Nullable Content tabContent) {
             this.sectionsEnabled = sectionsEnabled;
             this.allowLessVisibleRows = allowLessVisibleRows;
             this.overwritesDefaultContent = overwritesDefaultContent;
@@ -146,15 +154,10 @@ public class ModernTabs {
             this.tabButton = tabButton;
             this.searchbar = searchbar;
             this.customTabTitel = customTabTitel;
+            this.scrollbar = scrollbar;
             this.fillerLocation = fillerLocation;
-            this.scrollerLocation = tabScrollerLocation;
             this.sections = sections;
             this.tabContent = tabContent;
-        }
-
-        @SuppressWarnings("OptionalUsedAsFieldOrParameterType")
-        public TabDesign(boolean sectionsEnabled, boolean allowLessVisibleRows, boolean overwritesDefaultContent, Optional<SimpleColor> color, Optional<TabBackground> background, Optional<TabButton> tabButton, Optional<Searchbar> searchbar, Optional<CustomTabTitle<?>> customTabTitel , Optional<ResourceLocation> fillerLocation, Optional<ResourceLocation> tabScrollerLocation, List<ResourceLocation> sections, Optional<Content> tabContent) {
-            this(sectionsEnabled, allowLessVisibleRows, overwritesDefaultContent, color.orElse(null), background.orElse(null), tabButton.orElse(null), searchbar.orElse(null), customTabTitel.orElse(null), fillerLocation.orElse(null), tabScrollerLocation.orElse(null), sections, tabContent.orElse(null));
         }
 
         public TabDesign() {}
@@ -204,19 +207,19 @@ public class ModernTabs {
             return this;
         }
 
-        public TabDesign fillerLocation(ResourceLocation fillerLocation) {
-            this.fillerLocation = fillerLocation;
-            return this;
-        }
-
         public TabDesign iconLocation(ResourceLocation tabIconLocation) {
             tabButton(Objects.requireNonNullElseGet(this.tabButton, TabButton::new));
-            this.tabButton.icon(Objects.requireNonNullElseGet(this.tabButton.getIcon(), TabIcon::new).location(tabIconLocation));
+            this.tabButton.icon(Objects.requireNonNullElseGet(this.tabButton.getIcon(), TabIcon::new).spriteLocation(tabIconLocation));
             return this;
         }
 
-        public TabDesign scrollerLocation(ResourceLocation tabScrollerLocation) {
-            this.scrollerLocation = tabScrollerLocation;
+        public TabDesign scrollbar(Scrollbar scrollbar) {
+            this.scrollbar = scrollbar;
+            return this;
+        }
+
+        public TabDesign fillerLocation(ResourceLocation fillerLocation) {
+            this.fillerLocation = fillerLocation;
             return this;
         }
 
@@ -235,7 +238,6 @@ public class ModernTabs {
         }
 
         public TabDesign color(SimpleColor color) {
-            this.background = Objects.requireNonNullElseGet(this.background, TabBackground::new).color(color);
             this.color = color;
             return this;
         }
@@ -262,7 +264,7 @@ public class ModernTabs {
 
         public void apply(CreativeModeTab tab) {
             if(tab == null) {
-                throw new NullPointerException(ModernTabs.MOD_NAME +  "ModernTabs - couldn't find tab in the registry!");
+                throw new NullPointerException(ModernTabs.MOD_NAME +  " - couldn't find tab in the registry!");
             }
             ResourceLocation tabLocation = BuiltInRegistries.CREATIVE_MODE_TAB.getKey(tab);
             CreativeModeTabExtension tabExtension = (CreativeModeTabExtension) tab;
@@ -271,12 +273,13 @@ public class ModernTabs {
             tabExtension.moderntabs$setAllowLessVisibleRows(this.allowLessVisibleRows);
             tabExtension.moderntabs$setOverwritingDefaultContent(this.overwritesDefaultContent);
 
+            tabExtension.moderntabs$setColor(this.color);
             tabExtension.moderntabs$setBackground(this.background);
             tabExtension.moderntabs$setCustomTabButton(this.tabButton != null ? this.tabButton.tabButtonSpritesLocation(tabLocation) : null);
             tabExtension.moderntabs$setCustomSearchbar(this.searchbar);
             tabExtension.moderntabs$setCustomTabTitel(this.customTabTitel);
             tabExtension.moderntabs$setFiller(this.fillerLocation);
-            tabExtension.moderntabs$setCustomScroller(this.scrollerLocation);
+            tabExtension.moderntabs$setScrollbar(this.scrollbar);
             tabExtension.moderntabs$setSections(this.sections);
             tabExtension.moderntabs$setCustomTabContent(this.tabContent);
         }
@@ -313,12 +316,12 @@ public class ModernTabs {
             return customTabTitel;
         }
 
-        public ResourceLocation getFillerLocation() {
-            return fillerLocation;
+        public Scrollbar getScrollbar() {
+            return scrollbar;
         }
 
-        public ResourceLocation getScrollerLocation() {
-            return scrollerLocation;
+        public ResourceLocation getFillerLocation() {
+            return fillerLocation;
         }
 
         public List<ResourceLocation> getSections() {

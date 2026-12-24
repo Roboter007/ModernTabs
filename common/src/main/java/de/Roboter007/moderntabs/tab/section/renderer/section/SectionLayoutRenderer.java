@@ -9,11 +9,10 @@ import de.Roboter007.moderntabs.graphics.CustomGuiGraphics;
 import de.Roboter007.moderntabs.tab.section.decoration.Banner;
 import de.Roboter007.moderntabs.tab.section.decoration.Decoration;
 import de.Roboter007.moderntabs.tab.section.decoration.Overlay;
-import de.Roboter007.moderntabs.tab.section.states.AnimationMode;
 import de.Roboter007.moderntabs.mixin.tab.banner.AbstractContainerScreenAccessor;
 import de.Roboter007.moderntabs.tab.section.Section;
-import de.Roboter007.moderntabs.tab.extensions.SpriteContentsExtension;
-import de.Roboter007.moderntabs.tab.extensions.TickerExtension;
+import de.Roboter007.moderntabs.tab.section.toggle.SectionToggle;
+import de.Roboter007.moderntabs.util.AnimationUtil;
 import de.Roboter007.moderntabs.util.SectionUtil;
 import de.Roboter007.moderntabs.tab.section.states.ElementOrientation;
 import de.Roboter007.moderntabs.tab.title.AuraTabTitle;
@@ -24,8 +23,6 @@ import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
-import net.minecraft.client.renderer.texture.SpriteContents;
-import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.CreativeModeTab;
@@ -125,7 +122,7 @@ public class SectionLayoutRenderer {
                     bgWidth = 4;
                 }
 
-                customTabTitle.draw(graphics, Minecraft.getInstance().font, Component.literal("Placeholder"), textX, y + 5, bgX, -3, BANNER_WIDTH + 2, bgWidth, BANNER_HEIGHT - 4, new SimpleColor("FFFFFF").argbColor(), true);
+                customTabTitle.draw(graphics, Minecraft.getInstance().font, Component.literal("Placeholder"), textX, y + 5, bgX, -3, BANNER_WIDTH + 2, bgWidth, BANNER_HEIGHT - 4, new SimpleColor("FFFFFF").argbColor(), true, mouseX, mouseY);
 
                 // render section toggle
                 boolean searching = isSearching(tab);
@@ -140,37 +137,23 @@ public class SectionLayoutRenderer {
         ResourceLocation bannerSprite = decoration.getSprite();
         CustomGuiGraphics customGraphics = (CustomGuiGraphics) graphics;
 
-        if (decoration.getAnimationMode() == AnimationMode.PLAY_ON_HOVER) {
-            setPlaying(bannerSprite, isHovering);
-        } else if (decoration.getAnimationMode() == AnimationMode.PLAY_CONTINUOUSLY) {
-            setPlaying(bannerSprite, true);
-        } else if (decoration.getAnimationMode() == AnimationMode.NOT_ANIMATED) {
-            setPlaying(bannerSprite, false);
+        AnimationUtil.handleAnimatableSprites(bannerSprite, decoration.getAnimationMode(), isHovering);
+
+        SimpleColor color = extension.moderntabs$getColor();
+        if (decoration.getColor() != null) {
+            color = decoration.getColor();
+        } else if (extension.moderntabs$hasCustomBackground() && extension.moderntabs$getBackground().hasCustomColor() && decoration instanceof Overlay) {
+            color = extension.moderntabs$getBackground().getColor();
         }
 
-        if (decoration.getColor() != null) {
-            SimpleColor color = decoration.getColor();
-            graphics.setColor(color.normalizedRed(), color.normalizedGreen(), color.normalizedBlue(), color.normalizedAlpha());
-        } else if (extension.moderntabs$hasCustomBackground() && extension.moderntabs$getBackground().hasCustomColor() && decoration instanceof Overlay) {
-            SimpleColor color = extension.moderntabs$getBackground().getColor();
+        if(color != null) {
             graphics.setColor(color.normalizedRed(), color.normalizedGreen(), color.normalizedBlue(), color.normalizedAlpha());
         }
 
         customGraphics.moderntabs$blitSprite(bannerSprite, Banner.MISSING_BANNER, x, y, w, h);
 
-        if (decoration.getColor() != null) {
+        if(color != null) {
             graphics.setColor(1.0f, 1.0f, 1.0f, 1.0f);
-        } else if (extension.moderntabs$hasCustomBackground() && extension.moderntabs$getBackground().hasCustomColor() && decoration instanceof Overlay) {
-            graphics.setColor(1.0f, 1.0f, 1.0f, 1.0f);
-        }
-    }
-
-    public static void setPlaying(ResourceLocation resourceLocation, boolean playing) {
-        TextureAtlasSprite sprite = Minecraft.getInstance().getGuiSprites().getSprite(resourceLocation);
-        SpriteContents.Ticker ticker = ((SpriteContentsExtension) sprite.contents()).moderntabs$getTicker();
-
-        if (ticker instanceof TickerExtension extension) {
-            extension.moderntabs$setPlaying(playing);
         }
     }
 
@@ -181,8 +164,12 @@ public class SectionLayoutRenderer {
             int totalRows = TOTAL_ROWS.getOrDefault(tab, 0);
             int firstEmptyRow = Math.max(totalRows - CURRENT_ROW, 0);
 
+            SimpleColor color = extension.moderntabs$getColor();
             if (extension.moderntabs$hasCustomBackground() && extension.moderntabs$getBackground().hasCustomColor()) {
-                SimpleColor color = extension.moderntabs$getBackground().getColor();
+                color = extension.moderntabs$getBackground().getColor();
+            }
+
+            if(color != null) {
                 graphics.setColor(color.normalizedRed(), color.normalizedGreen(), color.normalizedBlue(), color.normalizedAlpha());
             }
 
@@ -190,7 +177,7 @@ public class SectionLayoutRenderer {
                 graphics.blitSprite(extension.moderntabs$getFiller(), 0, row * BANNER_HEIGHT, BANNER_WIDTH, BANNER_HEIGHT);
             }
 
-            if (extension.moderntabs$hasCustomBackground() && extension.moderntabs$getBackground().hasCustomColor()) {
+            if(color != null) {
                 graphics.setColor(1.0f, 1.0f, 1.0f, 1.0f);
             }
         }
@@ -201,9 +188,11 @@ public class SectionLayoutRenderer {
         int height = 10;
 
         if(SectionUtil.isCollapsible(section)) {
+            SectionToggle sectionToggle = section.getSectionToggle();
+
             int orientatedX;
 
-            ElementOrientation orientation = section.getSectionToggle().getOrientation();
+            ElementOrientation orientation = sectionToggle.getOrientation();
             if(orientation == ElementOrientation.CENTERED) {
                 orientatedX = sectionX + ((sectionW - width) / 2);
             } else if (orientation == ElementOrientation.RIGHT) {
@@ -219,8 +208,14 @@ public class SectionLayoutRenderer {
                 toggleButtonLocation = collapsed ? EXTEND_BUTTON : COLLAPSE_BUTTON;
             }
 
-            if (extension.moderntabs$hasCustomBackground() && extension.moderntabs$getBackground().hasCustomColor()) {
-                SimpleColor color = extension.moderntabs$getBackground().getColor();
+            SimpleColor color = extension.moderntabs$getColor();
+            if(sectionToggle.getColor() != null) {
+                color = sectionToggle.getColor();
+            } else if (extension.moderntabs$hasCustomBackground() && extension.moderntabs$getBackground().hasCustomColor()) {
+                color = extension.moderntabs$getBackground().getColor();
+            }
+
+            if(color != null) {
                 graphics.setColor(color.normalizedRed(), color.normalizedGreen(), color.normalizedBlue(), color.normalizedAlpha());
             }
 

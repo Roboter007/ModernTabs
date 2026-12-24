@@ -5,7 +5,7 @@ import net.minecraft.resources.ResourceLocation;
 
 public class KubeJsTabIcon extends TabIcon {
 
-    public TabIcon location(String spriteId) {
-        return this.location(ResourceLocation.parse(spriteId));
+    public TabIcon spriteLocation(String spriteId) {
+        return this.spriteLocation(ResourceLocation.parse(spriteId));
     }
 }

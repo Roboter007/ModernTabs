@@ -1,10 +1,12 @@
 package de.Roboter007.moderntabs.mixin.tab;
 
+import de.Roboter007.moderntabs.color.SimpleColor;
 import de.Roboter007.moderntabs.tab.background.TabBackground;
 import de.Roboter007.moderntabs.tab.button.TabButton;
 import de.Roboter007.moderntabs.tab.content.Content;
 import de.Roboter007.moderntabs.tab.extensions.CreativeModeTabExtension;
 import de.Roboter007.moderntabs.platform.SearchbarPlatform;
+import de.Roboter007.moderntabs.tab.scrollbar.Scrollbar;
 import de.Roboter007.moderntabs.tab.searchbar.Searchbar;
 import de.Roboter007.moderntabs.tab.title.CustomTabTitle;
 import net.minecraft.resources.ResourceLocation;
@@ -29,6 +31,8 @@ public class CreativeModeTabMixin implements CreativeModeTabExtension {
     @Unique
     public boolean moderntabs$overwritesDefaultContent = false;
     @Unique
+    public SimpleColor moderntabs$color = null;
+    @Unique
     public TabBackground moderntabs$background = null;
     @Unique
     public TabButton moderntabs$tabButton = null;
@@ -39,7 +43,7 @@ public class CreativeModeTabMixin implements CreativeModeTabExtension {
     @Unique
     public ResourceLocation moderntabs$filler = null;
     @Unique
-    public ResourceLocation moderntabs$scroller = null;
+    public Scrollbar moderntabs$scrollbar = null;
     @Unique
     public List<ResourceLocation> moderntabs$sections = new ArrayList<>();
     @Unique
@@ -73,6 +77,16 @@ public class CreativeModeTabMixin implements CreativeModeTabExtension {
     @Override
     public boolean moderntabs$isOverwritingDefaultContent() {
         return this.moderntabs$overwritesDefaultContent;
+    }
+
+    @Override
+    public SimpleColor moderntabs$getColor() {
+        return this.moderntabs$color;
+    }
+
+    @Override
+    public void moderntabs$setColor(SimpleColor color) {
+        this.moderntabs$color = color;
     }
 
     @Override
@@ -148,13 +162,13 @@ public class CreativeModeTabMixin implements CreativeModeTabExtension {
     }
 
     @Override
-    public ResourceLocation moderntabs$getCustomScroller() {
-        return moderntabs$scroller;
+    public Scrollbar moderntabs$getScrollbar() {
+        return moderntabs$scrollbar;
     }
 
     @Override
-    public void moderntabs$setCustomScroller(ResourceLocation scrollerLocation) {
-        this.moderntabs$scroller = scrollerLocation;
+    public void moderntabs$setScrollbar(Scrollbar scrollerLocation) {
+        this.moderntabs$scrollbar = scrollerLocation;
     }
 
     @Override
